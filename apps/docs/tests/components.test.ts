@@ -70,3 +70,11 @@ for (const [route, ids] of Object.entries(sectionIds)) {
 		expect(found).toEqual(ids);
 	});
 }
+
+test('the live switch toggles from its label and reports the save', async ({ page }) => {
+	await page.goto('/switch');
+	const demo = page.locator('section[aria-labelledby="demo"]');
+	await demo.getByText('Bluetooth', { exact: true }).click();
+	await expect(demo.getByRole('switch', { name: 'Bluetooth' })).toHaveAttribute('aria-checked', 'true');
+	await expect(demo.getByRole('status')).toHaveText('Saved: Bluetooth on');
+});

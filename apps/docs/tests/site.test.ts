@@ -5,7 +5,7 @@ import { runAxe } from './axe.ts';
 const THEMES = ['light', 'dark'] as const;
 const PAGE_BACKGROUND = { light: 'rgb(249, 250, 252)', dark: 'rgb(14, 16, 22)' };
 
-const TABLE_ROUTES = ['/date-pickers', '/dropdown-menu', '/select'];
+const TABLE_ROUTES = ['/date-pickers', '/dropdown-menu', '/select', '/switch'];
 const CODE_ROUTES = ['/', '/installation', '/styling', ...TABLE_ROUTES];
 
 for (const route of ROUTES) {
