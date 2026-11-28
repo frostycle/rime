@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { interactionProps } from '../internal/interaction.js';
+	import { announceChange } from '../internal/form-change.js';
+	import { interactionProps, isComposing } from '../internal/interaction.js';
 	import type { SwitchProps } from './types.js';
 
 	let {
@@ -23,6 +24,22 @@
 	const id = $derived(idProp ?? generatedId);
 	const labelId = $derived(`${id}-label`);
 	const descriptionId = $derived(`${id}-description`);
+
+	let buttonElement = $state<HTMLButtonElement>();
+	let hiddenInput = $state<HTMLInputElement>();
+
+	function toggle(): void {
+		checked = !checked;
+		announceChange(hiddenInput);
+		onchange?.(checked);
+	}
+
+	// A native button clicks on Enter; a switch submits its form instead, as a checkbox does.
+	function handleKeydown(event: KeyboardEvent): void {
+		if (event.key !== 'Enter' || isComposing(event)) return;
+		event.preventDefault();
+		buttonElement?.form?.requestSubmit();
+	}
 </script>
 
 {#snippet text(content: string | Snippet)}
@@ -32,6 +49,7 @@
 <div class={classes.root} data-checked={checked ? '' : undefined} data-disabled={disabled ? '' : undefined}>
 	<!-- svelte-ignore a11y_autofocus -->
 	<button
+		bind:this={buttonElement}
 		type="button"
 		role="switch"
 		{id}
@@ -45,6 +63,8 @@
 		{autofocus}
 		data-checked={checked ? '' : undefined}
 		data-disabled={disabled ? '' : undefined}
+		onclick={toggle}
+		onkeydown={handleKeydown}
 		{...interactionProps}
 	>
 		{#if thumb}
@@ -54,7 +74,17 @@
 		{/if}
 	</button>
 	{#if label}
-		<label id={labelId} for={id} class={classes.label} data-checked={checked ? '' : undefined} data-disabled={disabled ? '' : undefined}>
+		<!-- Label activation clicks the button but leaves focus behind; the handler only moves focus, the
+		     browser does the one toggle. Keyboard users never reach the label, so no key handler. -->
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+		<label
+			id={labelId}
+			for={id}
+			class={classes.label}
+			data-checked={checked ? '' : undefined}
+			data-disabled={disabled ? '' : undefined}
+			onclick={() => buttonElement?.focus()}
+		>
 			{@render text(label)}
 		</label>
 	{/if}
@@ -69,6 +99,6 @@
 		</p>
 	{/if}
 	{#if name && !disabled}
-		<input type="hidden" {name} {value} {form} disabled={!checked} />
+		<input bind:this={hiddenInput} type="hidden" {name} {value} {form} disabled={!checked} />
 	{/if}
 </div>
