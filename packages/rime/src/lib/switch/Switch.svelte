@@ -56,11 +56,25 @@
 		onchange?.(checked);
 	}
 
-	// A native button clicks on Enter; a switch submits its form instead, as a checkbox does.
+	// Implicit submission, as Enter in a checkbox does: through the form's first submit button so its
+	// name, value and formaction apply (SvelteKit named actions), and not at all while that button is disabled.
+	function submitOwningForm(): void {
+		const form = buttonElement?.form;
+		if (!form) return;
+		const defaultButton = [...form.elements].find(
+			(element): element is HTMLButtonElement | HTMLInputElement =>
+				(element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+				(element.type === 'submit' || element.type === 'image')
+		);
+		if (defaultButton?.disabled) return;
+		form.requestSubmit(defaultButton);
+	}
+
+	// A native button clicks on Enter; a switch submits its form instead.
 	function handleKeydown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter' || isComposing(event)) return;
 		event.preventDefault();
-		buttonElement?.form?.requestSubmit();
+		submitOwningForm();
 	}
 </script>
 
@@ -112,7 +126,7 @@
 			class={classes.label}
 			data-checked={checked ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
-			onclick={() => buttonElement?.focus()}
+			onclick={() => buttonElement?.focus({ focusVisible: false })}
 		>
 			{@render text(label)}
 		</label>

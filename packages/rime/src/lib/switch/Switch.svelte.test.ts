@@ -7,6 +7,7 @@ import ControlledSwitchFixture from './fixtures/ControlledSwitchFixture.svelte';
 import FormAttributeFixture from './fixtures/FormAttributeFixture.svelte';
 import FormSwitchFixture from './fixtures/FormSwitchFixture.svelte';
 import LabelSnippetFixture from './fixtures/LabelSnippetFixture.svelte';
+import SubmitButtonFixture from './fixtures/SubmitButtonFixture.svelte';
 import Switch from './Switch.svelte';
 
 const sw = () => page.getByRole('switch', { name: 'Wi-Fi' });
@@ -52,6 +53,7 @@ test('clicking the label toggles once and focuses the switch', async () => {
 	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
 	expect(onchange).toHaveBeenCalledTimes(1);
 	expect(document.activeElement).toBe(button());
+	expect(button().hasAttribute('data-focus')).toBe(false);
 });
 
 test('clicking the description does nothing', async () => {
@@ -231,4 +233,25 @@ test('autofocus focuses the switch on mount and sets data-autofocus', async () =
 	await render(FormSwitchFixture, { autofocus: true });
 	expect(document.activeElement).toBe(button());
 	expect(button().hasAttribute('data-autofocus')).toBe(true);
+});
+
+test('Enter submits through the form default button, as implicit submission does', async () => {
+	await render(SubmitButtonFixture);
+	const submitters: (HTMLElement | null)[] = [];
+	document.querySelector('form')!.addEventListener('submit', (event) => {
+		event.preventDefault();
+		submitters.push(event.submitter);
+	});
+	button().focus();
+	await userEvent.keyboard('{Enter}');
+	expect(submitters).toEqual([page.getByRole('button', { name: 'Save' }).element()]);
+});
+
+test('Enter does not submit while the default button is disabled', async () => {
+	await render(SubmitButtonFixture, { saveDisabled: true });
+	const submit = vi.fn((event: Event) => event.preventDefault());
+	document.querySelector('form')!.addEventListener('submit', submit);
+	button().focus();
+	await userEvent.keyboard('{Enter}');
+	expect(submit).not.toHaveBeenCalled();
 });
