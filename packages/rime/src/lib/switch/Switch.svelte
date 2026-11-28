@@ -1,6 +1,7 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { announceChange } from '../internal/form-change.js';
+	import { watchFormReset } from '../internal/form-reset.js';
 	import { interactionProps, isComposing } from '../internal/interaction.js';
 	import type { SwitchProps } from './types.js';
 
@@ -27,6 +28,13 @@
 
 	let buttonElement = $state<HTMLButtonElement>();
 	let hiddenInput = $state<HTMLInputElement>();
+
+	const checkedAtMount = untrack(() => checked);
+
+	$effect(() => {
+		if (!buttonElement) return;
+		return watchFormReset(buttonElement, () => (checked = checkedAtMount));
+	});
 
 	function toggle(): void {
 		checked = !checked;

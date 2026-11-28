@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import ControlledSwitchFixture from './fixtures/ControlledSwitchFixture.svelte';
+import FormAttributeFixture from './fixtures/FormAttributeFixture.svelte';
 import FormSwitchFixture from './fixtures/FormSwitchFixture.svelte';
 import LabelSnippetFixture from './fixtures/LabelSnippetFixture.svelte';
 import Switch from './Switch.svelte';
@@ -97,4 +98,78 @@ test('axe finds no violations, on and off, labelled and icon-only', async () => 
 		expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
 		iconOnly.unmount();
 	}
+});
+
+const form = () => document.querySelector('form')!;
+const formData = () => Object.fromEntries(new FormData(form()));
+
+test('form data has the value only while on', async () => {
+	await render(FormSwitchFixture, { name: 'wifi' });
+	expect(formData()).toEqual({});
+	await sw().click();
+	expect(formData()).toEqual({ wifi: 'on' });
+	await sw().click();
+	expect(formData()).toEqual({});
+});
+
+test('a custom value is submitted', async () => {
+	await render(FormSwitchFixture, { name: 'wifi', value: 'yes', checked: true });
+	expect(formData()).toEqual({ wifi: 'yes' });
+});
+
+test('a toggle fires bubbling input then change from the hidden input', async () => {
+	await render(FormSwitchFixture, { name: 'wifi' });
+	const log: string[] = [];
+	for (const type of ['input', 'change']) {
+		form().addEventListener(type, (event) => log.push(`${type}:${(event.target as HTMLInputElement).name}`));
+	}
+	await sw().click();
+	expect(log).toEqual(['input:wifi', 'change:wifi']);
+});
+
+test('a form reset restores the checked state from mount', async () => {
+	await render(FormSwitchFixture, { name: 'wifi', checked: true });
+	await sw().click();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'false');
+	form().reset();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+	expect(formData()).toEqual({ wifi: 'on' });
+});
+
+test('a switch outside its form joins it through the form attribute', async () => {
+	await render(FormAttributeFixture, { checked: true });
+	expect(formData()).toEqual({ wifi: 'on' });
+	const submit = vi.fn((event: Event) => event.preventDefault());
+	form().addEventListener('submit', submit);
+	button().focus();
+	await userEvent.keyboard('{Enter}');
+	expect(submit).toHaveBeenCalledTimes(1);
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+});
+
+test('disabled blocks click, Space and label, and renders no hidden input', async () => {
+	const onchange = vi.fn();
+	await render(FormSwitchFixture, { name: 'wifi', checked: true, disabled: true, onchange });
+	// Playwright refuses to click a disabled control or its label, so these are DOM clicks.
+	button().click();
+	document.querySelector('label')!.click();
+	button().focus();
+	await userEvent.keyboard(' ');
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+	expect(onchange).not.toHaveBeenCalled();
+	expect(document.querySelector('input[name="wifi"]')).toBeNull();
+});
+
+test('disabled sets data-disabled on root, button, label and description', async () => {
+	await render(FormSwitchFixture, { disabled: true });
+	const root = button().parentElement!;
+	const parts = [root, button(), document.querySelector('label')!, document.querySelector('p')!];
+	expect(parts.map((element) => element.hasAttribute('data-disabled'))).toEqual([true, true, true, true]);
+});
+
+test('a form reset reaches a switch joined through the form attribute', async () => {
+	await render(FormAttributeFixture, { checked: true });
+	await sw().click();
+	form().reset();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
 });
