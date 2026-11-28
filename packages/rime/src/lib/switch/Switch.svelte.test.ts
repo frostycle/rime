@@ -1,6 +1,7 @@
 import axe from 'axe-core';
+import { tick } from 'svelte';
 import { expect, test, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import ControlledSwitchFixture from './fixtures/ControlledSwitchFixture.svelte';
 import FormAttributeFixture from './fixtures/FormAttributeFixture.svelte';
@@ -172,4 +173,62 @@ test('a form reset reaches a switch joined through the form attribute', async ()
 	await sw().click();
 	form().reset();
 	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+});
+
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+test('data-checked follows the state on root, button, thumb, label and description', async () => {
+	await render(FormSwitchFixture);
+	const parts = () => [
+		button().parentElement!,
+		button(),
+		button().querySelector('span')!,
+		document.querySelector('label')!,
+		document.querySelector('p')!
+	];
+	expect(parts().map((element) => element.hasAttribute('data-checked'))).toEqual([false, false, false, false, false]);
+	await sw().click();
+	expect(parts().map((element) => element.hasAttribute('data-checked'))).toEqual([true, true, true, true, true]);
+});
+
+test('hover and press set data-hover and data-active', async () => {
+	await render(FormSwitchFixture);
+	await userEvent.hover(sw());
+	await expect.element(sw()).toHaveAttribute('data-hover');
+	button().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+	expect(button().hasAttribute('data-active')).toBe(true);
+});
+
+test('keyboard focus sets data-focus', async () => {
+	await render(FormSwitchFixture);
+	// WebKit, like Safari on macOS, tabs to buttons only with Option held.
+	await userEvent.keyboard(server.browser === 'webkit' ? '{Alt>}{Tab}{/Alt}' : '{Tab}');
+	await expect.element(sw()).toHaveFocus();
+	await expect.element(sw()).toHaveAttribute('data-focus');
+});
+
+test('a mouse click does not set data-focus', async () => {
+	await render(FormSwitchFixture);
+	await sw().click();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+	await expect.element(sw()).not.toHaveAttribute('data-focus');
+});
+
+test('data-changing is set by a toggle and cleared two frames later, never on first render', async () => {
+	await render(FormSwitchFixture);
+	const changing = () => [button().parentElement!, button()].map((element) => element.hasAttribute('data-changing'));
+	expect(changing()).toEqual([false, false]);
+	button().click();
+	await tick();
+	expect(changing()).toEqual([true, true]);
+	await nextFrame();
+	await nextFrame();
+	await nextFrame();
+	expect(changing()).toEqual([false, false]);
+});
+
+test('autofocus focuses the switch on mount and sets data-autofocus', async () => {
+	await render(FormSwitchFixture, { autofocus: true });
+	expect(document.activeElement).toBe(button());
+	expect(button().hasAttribute('data-autofocus')).toBe(true);
 });

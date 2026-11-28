@@ -36,7 +36,21 @@
 		return watchFormReset(buttonElement, () => (checked = checkedAtMount));
 	});
 
+	let changing = $state(false);
+	let changingFrame = 0;
+
+	function markChanging(): void {
+		cancelAnimationFrame(changingFrame);
+		changing = true;
+		changingFrame = requestAnimationFrame(() => {
+			changingFrame = requestAnimationFrame(() => (changing = false));
+		});
+	}
+
+	$effect(() => () => cancelAnimationFrame(changingFrame));
+
 	function toggle(): void {
+		markChanging();
 		checked = !checked;
 		announceChange(hiddenInput);
 		onchange?.(checked);
@@ -54,7 +68,12 @@
 	{#if typeof content === 'string'}{content}{:else}{@render content()}{/if}
 {/snippet}
 
-<div class={classes.root} data-checked={checked ? '' : undefined} data-disabled={disabled ? '' : undefined}>
+<div
+	class={classes.root}
+	data-checked={checked ? '' : undefined}
+	data-disabled={disabled ? '' : undefined}
+	data-changing={changing ? '' : undefined}
+>
 	<!-- svelte-ignore a11y_autofocus -->
 	<button
 		bind:this={buttonElement}
@@ -71,6 +90,8 @@
 		{autofocus}
 		data-checked={checked ? '' : undefined}
 		data-disabled={disabled ? '' : undefined}
+		data-changing={changing ? '' : undefined}
+		data-autofocus={autofocus ? '' : undefined}
 		onclick={toggle}
 		onkeydown={handleKeydown}
 		{...interactionProps}
