@@ -1,9 +1,16 @@
 <script lang="ts" module>
 	export type FormField = { name: string; value: string };
+
+	export type EntryArgs<V> = {
+		commit: (value: V) => void;
+		reveal: (date: string) => void;
+		isDateAllowed: (date: string) => boolean;
+		isAllowed: (value: V) => boolean;
+	};
 </script>
 
 <script lang="ts" generics="V">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { ConstraintValidation } from '../internal/constraint-validation.svelte.js';
 	import { announceChange } from '../internal/form-change.js';
@@ -27,6 +34,7 @@
 		strategy: SelectionStrategy<V>;
 		formatLabel: (value: V) => string;
 		fields: (value: V | null) => FormField[];
+		entry?: Snippet<[EntryArgs<V>]>;
 		minDays?: number;
 		maxDays?: number;
 	};
@@ -56,7 +64,8 @@
 		presetList,
 		strategy,
 		formatLabel,
-		fields
+		fields,
+		entry
 	}: Props = $props();
 
 	const id = $props.id();
@@ -89,7 +98,8 @@
 		weekStartsOn,
 		labels: resolvedLabels,
 		rtl: () => root !== null && getComputedStyle(root).direction === 'rtl',
-		commit
+		commit,
+		refine
 	}));
 
 	let fieldElements = $state<HTMLInputElement[]>([]);
@@ -107,6 +117,11 @@
 		if (disabled) return;
 		applyUserValue(next);
 		popover.close('commit');
+	}
+
+	function refine(next: V): void {
+		if (disabled) return;
+		applyUserValue(next);
 	}
 
 	function clear(): void {
@@ -247,6 +262,12 @@
 {/snippet}
 
 {#snippet body()}
+	{@render entry?.({
+		commit,
+		reveal: (date) => calendar.reveal(date),
+		isDateAllowed: (date) => !strategy.isDisabled(date, null, constraints),
+		isAllowed: (next) => strategy.isValueAllowed(next, constraints)
+	})}
 	<div class={classes.body}>
 		{#if presets.length > 0}
 			{#if presetList}
