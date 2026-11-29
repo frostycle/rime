@@ -38,10 +38,17 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			appliesTo: 'both'
 		},
 		labels: {
-			type: '{ previousMonth, nextMonth, dialog, inRange }',
+			type: '{ previousMonth, nextMonth, dialog, inRange }; range adds { start, end, invalidDate, endBeforeStart, unavailable }',
 			notes:
-				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range.',
+				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range. The range-only labels name the typed fields and their errors.',
 			appliesTo: 'both'
+		},
+		typedEntry: {
+			type: 'boolean',
+			default: 'false',
+			notes:
+				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Eight unseparated digits also work, for phone keypads without a separator. Full-width and Arabic-Indic digits are read as well, and an Enter that confirms an IME composition is ignored. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
+			appliesTo: 'range'
 		},
 		disabled: { type: 'boolean', notes: 'Renders no hidden inputs.', appliesTo: 'both' },
 		required: {
@@ -69,8 +76,8 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			appliesTo: 'range'
 		},
 		classes: {
-			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset }',
-			notes: 'Classes for default-rendered elements.',
+			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset, entry, entryField, entryLabel, entryInput, entryError }',
+			notes: 'Classes for default-rendered elements. The entry classes apply with typedEntry; entryInput carries data-invalid while its field is in error. The entryError element stays in the page while empty, so its live region is announced; hide it visually with a style such as empty:hidden, not the hidden attribute.',
 			appliesTo: 'both'
 		},
 		trigger: { args: 'props, label, value, open, clear' },
@@ -100,6 +107,10 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		{ keys: 'Home, End', action: 'First or last day of the week' },
 		{ keys: 'PageUp, PageDown', action: 'Same date in the previous or next month' },
 		{ keys: 'Shift + PageUp, PageDown', action: 'Same date in the previous or next year' },
+		{
+			keys: 'Shift + Arrow',
+			action: 'DateRangePicker, on a range endpoint: move that endpoint a day or a week and apply it, leaving the popup open'
+		},
 		{ keys: 'Enter, Space', action: 'Pick the focused day' },
 		{ keys: 'Escape', action: 'Close and return focus to the trigger' },
 		{ keys: 'Tab', action: 'Move through the popup. Moving focus out of it closes it' }

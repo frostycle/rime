@@ -63,3 +63,13 @@ test('rangeOf previews in either direction', () => {
 	expect(rangeSelection.rangeOf({ start: '2026-10-01', end: '2026-10-02' }, null, null)).toEqual({ start: '2026-10-01', end: '2026-10-02' });
 	expect(singleSelection.rangeOf('2026-10-20', null, null)).toBeNull();
 });
+
+test('moveEndpoint moves the matching endpoint and reorders a crossed range', () => {
+	const value = { start: '2026-10-05', end: '2026-10-18' };
+	expect(rangeSelection.moveEndpoint(value, '2026-10-18', '2026-10-19')).toEqual({ start: '2026-10-05', end: '2026-10-19' });
+	expect(rangeSelection.moveEndpoint(value, '2026-10-05', '2026-10-04')).toEqual({ start: '2026-10-04', end: '2026-10-18' });
+	expect(rangeSelection.moveEndpoint({ start: '2026-10-05', end: '2026-10-06' }, '2026-10-05', '2026-10-12')).toEqual({ start: '2026-10-06', end: '2026-10-12' });
+	expect(rangeSelection.moveEndpoint(value, '2026-10-10', '2026-10-11')).toBeNull();
+	expect(rangeSelection.moveEndpoint(null, '2026-10-05', '2026-10-06')).toBeNull();
+	expect(singleSelection.moveEndpoint('2026-10-05', '2026-10-05', '2026-10-06')).toBeNull();
+});

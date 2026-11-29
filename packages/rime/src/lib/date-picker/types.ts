@@ -21,6 +21,11 @@ export type PickerClasses = {
 	day?: string;
 	presets?: string;
 	preset?: string;
+	entry?: string;
+	entryField?: string;
+	entryLabel?: string;
+	entryInput?: string;
+	entryError?: string;
 };
 
 // `any` because these are spread onto whichever element the consumer chooses, and `unknown` fails Svelte's attribute checks.
@@ -83,7 +88,17 @@ export type CommonPickerProps<V> = {
 
 export type DatePickerProps = CommonPickerProps<string> & { name?: string };
 
-export type DateRangePickerProps = CommonPickerProps<DateRange> & {
+export type RangeEntryLabels = {
+	start: string;
+	end: string;
+	invalidDate: string;
+	endBeforeStart: string;
+	unavailable: string;
+};
+
+export type DateRangePickerProps = Omit<CommonPickerProps<DateRange>, 'labels'> & {
+	labels?: Partial<CalendarLabels & RangeEntryLabels>;
+	typedEntry?: boolean;
 	minDays?: number;
 	maxDays?: number;
 	startName?: string;
