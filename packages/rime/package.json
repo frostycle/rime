@@ -37,6 +37,10 @@
 		"./select": {
 			"types": "./dist/select/index.d.ts",
 			"svelte": "./dist/select/index.js"
+		},
+		"./switch": {
+			"types": "./dist/switch/index.d.ts",
+			"svelte": "./dist/switch/index.js"
 		}
 	},
 	"peerDependencies": {
@@ -65,7 +69,8 @@
 		"date-picker",
 		"date-range-picker",
 		"dropdown-menu",
-		"select"
+		"select",
+		"switch"
 	],
 	"dependencies": {
 		"@floating-ui/dom": "^1.8.0"
