@@ -24,6 +24,7 @@ export type {
 	PopupSnippetArgs,
 	Preset,
 	PresetListSnippetArgs,
+	RangeEntryLabels,
 	ResolvedPreset,
 	TriggerSnippetArgs
 } from './types.js';
