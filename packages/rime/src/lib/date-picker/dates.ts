@@ -102,7 +102,7 @@ export function formatDateRange(
 type NumericPart = 'day' | 'month' | 'year';
 
 const PART_PATTERN: Record<NumericPart, string> = { day: 'DD', month: 'MM', year: 'YYYY' };
-const BIDI_MARKS = /[‎‏؜]/g;
+const BIDI_MARKS = /[\u200e\u200f\u061c]/g;
 // Latin digits and the Gregorian calendar, so the text parses back to the same ISO date in
 // every locale; th-TH would otherwise show 2026 as 2569.
 const NUMERIC_DATE: Intl.DateTimeFormatOptions = {
@@ -146,8 +146,23 @@ export function numericDatePattern(locale: string): string {
 	return order.map((part) => PART_PATTERN[part]).join(separator);
 }
 
+// Intl prints the year unpadded (999), but parsing needs four digits to tell 2026 from 26.
 export function formatNumericDate(date: string, locale: string): string {
-	return formatDate(date, locale, NUMERIC_DATE);
+	return new Intl.DateTimeFormat(locale, { ...NUMERIC_DATE, timeZone: 'UTC' })
+		.formatToParts(parse(date))
+		.map((part) => (part.type === 'year' ? part.value.padStart(4, '0') : part.value))
+		.join('');
+}
+
+// Full-width digits come from Japanese and Chinese IMEs; Arabic-Indic from Arabic and Persian keyboards.
+const DIGIT_ZEROS = [0xff10, 0x0660, 0x06f0];
+
+function toAsciiDigits(text: string): string {
+	return text.replace(/[\uff10-\uff19\u0660-\u0669\u06f0-\u06f9]/g, (digit) => {
+		const code = digit.charCodeAt(0);
+		const zero = DIGIT_ZEROS.find((start) => code >= start && code <= start + 9)!;
+		return String(code - zero);
+	});
 }
 
 // Phone numeric keypads have no separator key, so an unseparated run such as 12032026 is
@@ -165,7 +180,7 @@ function splitUnseparated(digits: string, order: NumericPart[]): string[] {
 /** Reads a date typed in the locale's numeric order; any non-digit separates parts. Null when it is not a real date. */
 export function parseNumericDate(text: string, locale: string): string | null {
 	const { order } = numericParts(locale);
-	let groups = text.trim().split(/\D+/).filter(Boolean);
+	let groups = toAsciiDigits(text).trim().split(/\D+/).filter(Boolean);
 	if (groups.length === 1 && groups[0].length === 8) groups = splitUnseparated(groups[0], order);
 	if (groups.length !== order.length) return null;
 	const byPart = Object.fromEntries(order.map((part, index) => [part, groups[index]]));
