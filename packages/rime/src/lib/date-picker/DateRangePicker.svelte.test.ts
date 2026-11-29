@@ -131,3 +131,14 @@ test('a custom label translates the in-range name', async () => {
 	await page.getByRole('button', { name: /Oct 1/ }).click();
 	await expect.element(day('October 2, 2026, dalam rentang')).toBeVisible();
 });
+
+test('Shift+Arrow refines the committed range without closing', async () => {
+	const onchange = vi.fn();
+	await render(RangeFixture, { value: { start: '2026-10-05', end: '2026-10-18' }, onchange });
+	await page.getByRole('button', { name: /Oct 5/ }).click();
+	await expect.element(day('October 5, 2026')).toHaveFocus();
+	await userEvent.keyboard('{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}');
+	expect(onchange).toHaveBeenLastCalledWith({ start: '2026-10-03', end: '2026-10-18' });
+	await expect.element(day('October 3, 2026')).toHaveFocus();
+	await expect.element(page.getByRole('dialog')).toBeInTheDocument();
+});

@@ -89,7 +89,8 @@
 		weekStartsOn,
 		labels: resolvedLabels,
 		rtl: () => root !== null && getComputedStyle(root).direction === 'rtl',
-		commit
+		commit,
+		refine
 	}));
 
 	let fieldElements = $state<HTMLInputElement[]>([]);
@@ -107,6 +108,11 @@
 		if (disabled) return;
 		applyUserValue(next);
 		popover.close('commit');
+	}
+
+	function refine(next: V): void {
+		if (disabled) return;
+		applyUserValue(next);
 	}
 
 	function clear(): void {
