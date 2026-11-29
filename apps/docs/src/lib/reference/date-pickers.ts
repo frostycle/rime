@@ -47,7 +47,7 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			type: 'boolean',
 			default: 'false',
 			notes:
-				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
+				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Eight unseparated digits also work, for phone keypads without a separator. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
 			appliesTo: 'range'
 		},
 		disabled: { type: 'boolean', notes: 'Renders no hidden inputs.', appliesTo: 'both' },
@@ -77,7 +77,7 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		},
 		classes: {
 			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset, entry, entryField, entryLabel, entryInput, entryError }',
-			notes: 'Classes for default-rendered elements. The entry classes apply with typedEntry; entryInput carries data-invalid while its field is in error.',
+			notes: 'Classes for default-rendered elements. The entry classes apply with typedEntry; entryInput carries data-invalid while its field is in error. The entryError element stays in the page while empty, so its live region is announced; hide it visually with a style such as empty:hidden, not the hidden attribute.',
 			appliesTo: 'both'
 		},
 		trigger: { args: 'props, label, value, open, clear' },

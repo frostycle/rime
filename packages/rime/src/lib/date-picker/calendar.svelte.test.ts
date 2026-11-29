@@ -191,3 +191,17 @@ test('Shift+Arrow does not move an endpoint onto a disabled date or past maxDays
 	expect(refine).not.toHaveBeenCalled();
 	expect(calendar.focusedDate).toBe('2026-10-05');
 });
+
+test('reveal of a disabled date moves the tab stop to the first enabled day in view', () => {
+	const calendar = setup({ value: null, isDateDisabled: (d) => d === '2026-11-01' });
+	calendar.reveal('2026-11-01');
+	expect(calendar.grids[0].month).toBe('2026-11-01');
+	expect(calendar.focusedDate).toBe('2026-11-02');
+});
+
+test('reveal keeps the date as the tab stop when its whole month is disabled, as show() does', () => {
+	const calendar = setup({ value: null, max: '2026-12-31' });
+	calendar.reveal('2027-01-10');
+	expect(calendar.grids[0].month).toBe('2027-01-01');
+	expect(calendar.focusedDate).toBe('2027-01-10');
+});

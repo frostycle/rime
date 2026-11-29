@@ -106,3 +106,17 @@ test('Arabic dates format with Latin digits and parse back', () => {
 	expect(parseNumericDate(formatNumericDate('2026-03-12', 'ar-EG'), 'ar-EG')).toBe('2026-03-12');
 	expect(numericDatePattern('ar-EG')).toBe('DD/MM/YYYY');
 });
+
+test('typed dates stay Gregorian in locales with another default calendar', () => {
+	expect(formatNumericDate('2026-03-12', 'th-TH')).toBe('12/03/2026');
+	expect(parseNumericDate('12/03/2026', 'th-TH')).toBe('2026-03-12');
+	expect(parseNumericDate(formatNumericDate('2026-03-12', 'zh-CN-u-ca-chinese'), 'zh-CN-u-ca-chinese')).toBe('2026-03-12');
+});
+
+test('parseNumericDate splits eight unseparated digits by the locale order', () => {
+	expect(parseNumericDate('12032026', 'en-GB')).toBe('2026-03-12');
+	expect(parseNumericDate('03122026', 'en-US')).toBe('2026-03-12');
+	expect(parseNumericDate('20260312', 'ja-JP')).toBe('2026-03-12');
+	expect(parseNumericDate('1232026', 'en-GB')).toBeNull();
+	expect(parseNumericDate('30022026', 'en-GB')).toBeNull();
+});

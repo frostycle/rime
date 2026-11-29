@@ -103,15 +103,31 @@ type NumericPart = 'day' | 'month' | 'year';
 
 const PART_PATTERN: Record<NumericPart, string> = { day: 'DD', month: 'MM', year: 'YYYY' };
 const BIDI_MARKS = /[‎‏؜]/g;
-// Latin digits so the text can be parsed back regardless of the locale's numbering system.
+// Latin digits and the Gregorian calendar, so the text parses back to the same ISO date in
+// every locale; th-TH would otherwise show 2026 as 2569.
 const NUMERIC_DATE: Intl.DateTimeFormatOptions = {
 	day: '2-digit',
 	month: '2-digit',
 	year: 'numeric',
-	numberingSystem: 'latn'
+	numberingSystem: 'latn',
+	calendar: 'gregory'
 };
+const PART_DIGITS: Record<NumericPart, number> = { day: 2, month: 2, year: 4 };
 
-function numericParts(locale: string): { order: NumericPart[]; separator: string } {
+type NumericParts = { order: NumericPart[]; separator: string };
+
+const numericPartsCache = new Map<string, NumericParts>();
+
+function numericParts(locale: string): NumericParts {
+	let cached = numericPartsCache.get(locale);
+	if (cached === undefined) {
+		cached = readNumericParts(locale);
+		numericPartsCache.set(locale, cached);
+	}
+	return cached;
+}
+
+function readNumericParts(locale: string): NumericParts {
 	const parts = new Intl.DateTimeFormat(locale, { ...NUMERIC_DATE, timeZone: 'UTC' }).formatToParts(
 		new Date(0)
 	);
@@ -134,10 +150,23 @@ export function formatNumericDate(date: string, locale: string): string {
 	return formatDate(date, locale, NUMERIC_DATE);
 }
 
+// Phone numeric keypads have no separator key, so an unseparated run such as 12032026 is
+// split by the locale's part widths.
+function splitUnseparated(digits: string, order: NumericPart[]): string[] {
+	const groups: string[] = [];
+	let offset = 0;
+	for (const part of order) {
+		groups.push(digits.slice(offset, offset + PART_DIGITS[part]));
+		offset += PART_DIGITS[part];
+	}
+	return groups;
+}
+
 /** Reads a date typed in the locale's numeric order; any non-digit separates parts. Null when it is not a real date. */
 export function parseNumericDate(text: string, locale: string): string | null {
-	const groups = text.trim().split(/\D+/).filter(Boolean);
 	const { order } = numericParts(locale);
+	let groups = text.trim().split(/\D+/).filter(Boolean);
+	if (groups.length === 1 && groups[0].length === 8) groups = splitUnseparated(groups[0], order);
 	if (groups.length !== order.length) return null;
 	const byPart = Object.fromEntries(order.map((part, index) => [part, groups[index]]));
 	if (byPart.year.length !== 4 || byPart.month.length > 2 || byPart.day.length > 2) return null;

@@ -254,7 +254,7 @@ export class Calendar<V> {
 	/** Brings a date into view and makes it the tab stop without taking focus from where the user is typing. */
 	reveal(date: string): void {
 		this.#scrollToInclude(date);
-		this.focusedDate = date;
+		this.focusedDate = this.#isDisabled(date) ? (this.#firstEnabledInView() ?? date) : date;
 	}
 
 	previousMonth(): void {
