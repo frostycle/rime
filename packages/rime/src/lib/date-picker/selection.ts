@@ -20,6 +20,7 @@ export interface SelectionStrategy<V> {
 	rangeOf(value: V | null, pendingStart: string | null, preview: string | null): DateRange | null;
 	isDisabled(date: string, pendingStart: string | null, constraints: Constraints): boolean;
 	isValueAllowed(value: V, constraints: Constraints): boolean;
+	moveEndpoint(value: V | null, from: string, to: string): V | null;
 }
 
 function assertIsoDate(value: unknown): void {
@@ -52,7 +53,8 @@ export const singleSelection: SelectionStrategy<string> = {
 	isSelected: (value, date) => value === date,
 	rangeOf: () => null,
 	isDisabled: (date, _pendingStart, constraints) => isEndpointDisabled(date, constraints),
-	isValueAllowed: (value, constraints) => !isEndpointDisabled(value, constraints)
+	isValueAllowed: (value, constraints) => !isEndpointDisabled(value, constraints),
+	moveEndpoint: () => null
 };
 
 export const rangeSelection: SelectionStrategy<DateRange> = {
@@ -84,5 +86,11 @@ export const rangeSelection: SelectionStrategy<DateRange> = {
 		if (isEndpointDisabled(value.start, constraints)) return false;
 		if (isEndpointDisabled(value.end, constraints)) return false;
 		return !breaksLength(rangeLength(value.start, value.end), constraints);
+	},
+	moveEndpoint(value, from, to) {
+		if (value === null) return null;
+		if (from === value.start) return ordered(to, value.end);
+		if (from === value.end) return ordered(value.start, to);
+		return null;
 	}
 };

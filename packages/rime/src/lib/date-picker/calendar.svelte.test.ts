@@ -14,6 +14,7 @@ function setup<V = string>(overrides: Partial<CalendarOptions<V>> = {}): Calenda
 		labels,
 		rtl: () => false,
 		commit: vi.fn(),
+		refine: vi.fn(),
 		...overrides
 	} as CalendarOptions<V>;
 	let calendar!: Calendar<V>;
@@ -150,4 +151,43 @@ test('reset discards a half-made range', () => {
 	calendar.pick('2026-10-20');
 	calendar.reset();
 	expect(calendar.pendingStart).toBeNull();
+});
+
+test('Shift+Arrow on an endpoint moves that endpoint and keeps the popup open', () => {
+	const refine = vi.fn();
+	const commit = vi.fn();
+	const value = { start: '2026-10-05', end: '2026-10-18' };
+	const calendar = setup({ strategy: rangeSelection, value, refine, commit });
+	calendar.focusedDate = '2026-10-18';
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+	expect(refine).toHaveBeenCalledExactlyOnceWith({ start: '2026-10-05', end: '2026-10-19' });
+	expect(calendar.focusedDate).toBe('2026-10-19');
+	calendar.focusedDate = '2026-10-05';
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true }));
+	expect(refine).toHaveBeenLastCalledWith({ start: '2026-10-12', end: '2026-10-18' });
+	expect(commit).not.toHaveBeenCalled();
+});
+
+test('Shift+Arrow off an endpoint, or mid-pick, only moves the cursor', () => {
+	const refine = vi.fn();
+	const calendar = setup({ strategy: rangeSelection, value: { start: '2026-10-05', end: '2026-10-18' }, refine });
+	calendar.focusedDate = '2026-10-10';
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+	expect(calendar.focusedDate).toBe('2026-10-11');
+	calendar.pick('2026-10-18');
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+	expect(calendar.focusedDate).toBe('2026-10-19');
+	expect(refine).not.toHaveBeenCalled();
+});
+
+test('Shift+Arrow does not move an endpoint onto a disabled date or past maxDays', () => {
+	const refine = vi.fn();
+	const value = { start: '2026-10-05', end: '2026-10-07' };
+	const calendar = setup({ strategy: rangeSelection, value, refine, maxDays: 3, isDateDisabled: (d) => d === '2026-10-04' });
+	calendar.focusedDate = '2026-10-07';
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+	calendar.focusedDate = '2026-10-05';
+	calendar.onDayKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true }));
+	expect(refine).not.toHaveBeenCalled();
+	expect(calendar.focusedDate).toBe('2026-10-05');
 });

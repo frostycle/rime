@@ -100,6 +100,10 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		{ keys: 'Home, End', action: 'First or last day of the week' },
 		{ keys: 'PageUp, PageDown', action: 'Same date in the previous or next month' },
 		{ keys: 'Shift + PageUp, PageDown', action: 'Same date in the previous or next year' },
+		{
+			keys: 'Shift + Arrow',
+			action: 'DateRangePicker, on a range endpoint: move that endpoint a day or a week and apply it, leaving the popup open'
+		},
 		{ keys: 'Enter, Space', action: 'Pick the focused day' },
 		{ keys: 'Escape', action: 'Close and return focus to the trigger' },
 		{ keys: 'Tab', action: 'Move through the popup. Moving focus out of it closes it' }

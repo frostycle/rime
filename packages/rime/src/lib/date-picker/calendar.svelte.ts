@@ -29,6 +29,7 @@ export type CalendarOptions<V> = Constraints & {
 	labels: CalendarLabels;
 	rtl: () => boolean;
 	commit: (value: V) => void;
+	refine: (value: V) => void;
 };
 
 export type DayState = {
@@ -237,6 +238,12 @@ export class Calendar<V> {
 		this.reset();
 		const { strategy, value } = this.#options();
 		if (value === null) return;
+		// After Shift+Arrow moves the end, jumping the cursor back to the start would
+		// make the next Shift+Arrow move the wrong endpoint.
+		if (strategy.isSelected(value, this.focusedDate)) {
+			this.#scrollToInclude(this.focusedDate);
+			return;
+		}
 		const anchor = strategy.anchor(value);
 		const hadFocus = this.#root?.contains(document.activeElement) ?? false;
 		this.#scrollToInclude(anchor);
@@ -258,7 +265,20 @@ export class Calendar<V> {
 		const target = this.#targetOfKey(event);
 		if (target === null) return;
 		event.preventDefault();
+		if (event.shiftKey && event.key.startsWith('Arrow') && this.#moveEndpointTo(target)) return;
 		this.#moveFocus(target);
+	}
+
+	// False when the focused day is not an endpoint, so the key falls back to moving the cursor.
+	#moveEndpointTo(target: string): boolean {
+		if (this.pendingStart !== null) return false;
+		const options = this.#options();
+		const next = options.strategy.moveEndpoint(options.value, this.focusedDate, target);
+		if (next === null) return false;
+		if (this.#isDisabled(target) || !options.strategy.isValueAllowed(next, options)) return true;
+		this.#moveFocus(target);
+		options.refine(next);
+		return true;
 	}
 
 	onDayFocusOrHover(date: string): void {
