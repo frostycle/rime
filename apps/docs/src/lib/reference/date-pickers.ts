@@ -38,10 +38,17 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			appliesTo: 'both'
 		},
 		labels: {
-			type: '{ previousMonth, nextMonth, dialog, inRange }',
+			type: '{ previousMonth, nextMonth, dialog, inRange }; range adds { start, end, invalidDate, endBeforeStart, unavailable }',
 			notes:
-				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range.',
+				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range. The range-only labels name the typed fields and their errors.',
 			appliesTo: 'both'
+		},
+		typedEntry: {
+			type: 'boolean',
+			default: 'false',
+			notes:
+				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
+			appliesTo: 'range'
 		},
 		disabled: { type: 'boolean', notes: 'Renders no hidden inputs.', appliesTo: 'both' },
 		required: {
@@ -69,8 +76,8 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			appliesTo: 'range'
 		},
 		classes: {
-			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset }',
-			notes: 'Classes for default-rendered elements.',
+			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset, entry, entryField, entryLabel, entryInput, entryError }',
+			notes: 'Classes for default-rendered elements. The entry classes apply with typedEntry; entryInput carries data-invalid while its field is in error.',
 			appliesTo: 'both'
 		},
 		trigger: { args: 'props, label, value, open, clear' },

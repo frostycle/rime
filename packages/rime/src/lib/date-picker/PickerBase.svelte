@@ -1,9 +1,15 @@
 <script lang="ts" module>
 	export type FormField = { name: string; value: string };
+
+	export type EntryArgs<V> = {
+		commit: (value: V) => void;
+		reveal: (date: string) => void;
+		isAllowed: (value: V) => boolean;
+	};
 </script>
 
 <script lang="ts" generics="V">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { ConstraintValidation } from '../internal/constraint-validation.svelte.js';
 	import { announceChange } from '../internal/form-change.js';
@@ -27,6 +33,7 @@
 		strategy: SelectionStrategy<V>;
 		formatLabel: (value: V) => string;
 		fields: (value: V | null) => FormField[];
+		entry?: Snippet<[EntryArgs<V>]>;
 		minDays?: number;
 		maxDays?: number;
 	};
@@ -56,7 +63,8 @@
 		presetList,
 		strategy,
 		formatLabel,
-		fields
+		fields,
+		entry
 	}: Props = $props();
 
 	const id = $props.id();
@@ -253,6 +261,11 @@
 {/snippet}
 
 {#snippet body()}
+	{@render entry?.({
+		commit,
+		reveal: (date) => calendar.reveal(date),
+		isAllowed: (next) => strategy.isValueAllowed(next, constraints)
+	})}
 	<div class={classes.body}>
 		{#if presets.length > 0}
 			{#if presetList}
