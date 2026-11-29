@@ -98,3 +98,49 @@ export function formatDateRange(
 		.formatRange(parse(start), parse(end))
 		.replace(ICU_SPACES, ' ');
 }
+
+type NumericPart = 'day' | 'month' | 'year';
+
+const PART_PATTERN: Record<NumericPart, string> = { day: 'DD', month: 'MM', year: 'YYYY' };
+const BIDI_MARKS = /[‎‏؜]/g;
+// Latin digits so the text can be parsed back regardless of the locale's numbering system.
+const NUMERIC_DATE: Intl.DateTimeFormatOptions = {
+	day: '2-digit',
+	month: '2-digit',
+	year: 'numeric',
+	numberingSystem: 'latn'
+};
+
+function numericParts(locale: string): { order: NumericPart[]; separator: string } {
+	const parts = new Intl.DateTimeFormat(locale, { ...NUMERIC_DATE, timeZone: 'UTC' }).formatToParts(
+		new Date(0)
+	);
+	const order = parts
+		.map((part) => part.type)
+		.filter((type): type is NumericPart => type === 'day' || type === 'month' || type === 'year');
+	const literal = parts.find((part) => part.type === 'literal')?.value ?? '';
+	// Arabic locales wrap the separator in right-to-left marks.
+	const separator = literal.replace(BIDI_MARKS, '').trim() || '/';
+	return { order, separator };
+}
+
+/** The locale's numeric date shape, e.g. DD/MM/YYYY for en-GB. */
+export function numericDatePattern(locale: string): string {
+	const { order, separator } = numericParts(locale);
+	return order.map((part) => PART_PATTERN[part]).join(separator);
+}
+
+export function formatNumericDate(date: string, locale: string): string {
+	return formatDate(date, locale, NUMERIC_DATE);
+}
+
+/** Reads a date typed in the locale's numeric order; any non-digit separates parts. Null when it is not a real date. */
+export function parseNumericDate(text: string, locale: string): string | null {
+	const groups = text.trim().split(/\D+/).filter(Boolean);
+	const { order } = numericParts(locale);
+	if (groups.length !== order.length) return null;
+	const byPart = Object.fromEntries(order.map((part, index) => [part, groups[index]]));
+	if (byPart.year.length !== 4 || byPart.month.length > 2 || byPart.day.length > 2) return null;
+	const iso = `${byPart.year}-${byPart.month.padStart(2, '0')}-${byPart.day.padStart(2, '0')}`;
+	return isIsoDate(iso) ? iso : null;
+}

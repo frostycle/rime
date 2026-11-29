@@ -142,3 +142,73 @@ test('Shift+Arrow refines the committed range without closing', async () => {
 	await expect.element(day('October 3, 2026')).toHaveFocus();
 	await expect.element(page.getByRole('dialog')).toBeInTheDocument();
 });
+
+const field = (name: string) => page.getByRole('textbox', { name });
+
+test('typed entry is off unless asked for', async () => {
+	await render(RangeFixture, {});
+	await open();
+	await expect.element(field('Start date')).not.toBeInTheDocument();
+});
+
+test('typing a date in the locale format moves the calendar to it', async () => {
+	await render(RangeFixture, { typedEntry: true, locale: 'en-GB' });
+	await open();
+	await expect.element(field('Start date')).toHaveAttribute('placeholder', 'DD/MM/YYYY');
+	await field('Start date').fill('12/03/2027');
+	await expect.element(page.getByRole('grid', { name: 'March 2027' })).toBeInTheDocument();
+	await expect.element(field('Start date')).toHaveFocus();
+});
+
+test('Enter commits a valid typed range and closes', async () => {
+	const onchange = vi.fn();
+	await render(RangeFixture, { typedEntry: true, locale: 'en-GB', onchange });
+	await open();
+	await field('Start date').fill('05/11/2026');
+	await field('End date').fill('18/11/2026');
+	await userEvent.keyboard('{Enter}');
+	expect(onchange).toHaveBeenCalledExactlyOnceWith({ start: '2026-11-05', end: '2026-11-18' });
+	await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('Enter on an invalid date shows an inline error and commits nothing', async () => {
+	const onchange = vi.fn();
+	const enterPrevented = vi.fn();
+	const listening = new AbortController();
+	document.addEventListener('keydown', (event) => event.key === 'Enter' && enterPrevented(event.defaultPrevented), {
+		signal: listening.signal
+	});
+	await render(RangeFixture, { typedEntry: true, value: { start: '2026-10-05', end: '2026-10-18' }, onchange });
+	await page.getByRole('button', { name: /Oct 5/ }).click();
+	await field('End date').fill('02/30/2026');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('End date')).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(field('End date')).toHaveAccessibleDescription('Enter a real date');
+	await expect.element(field('End date')).toHaveFocus();
+	expect(onchange).not.toHaveBeenCalled();
+	listening.abort();
+	expect(enterPrevented.mock.calls).toEqual([[true]]);
+	await expect.element(page.getByTestId('value')).toHaveTextContent('2026-10-05..2026-10-18');
+});
+
+test('Enter rejects an end before the start, and a range outside the limits', async () => {
+	const onchange = vi.fn();
+	await render(RangeFixture, { typedEntry: true, max: '2026-12-31', onchange });
+	await open();
+	await field('Start date').fill('10/20/2026');
+	await field('End date').fill('10/10/2026');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('End date')).toHaveAccessibleDescription('End date is before start date');
+	await field('End date').fill('01/10/2027');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('End date')).toHaveAccessibleDescription('Those dates are not available');
+	expect(onchange).not.toHaveBeenCalled();
+});
+
+test('the typed fields follow a range picked on the calendar', async () => {
+	await render(RangeFixture, { typedEntry: true, value: { start: '2026-10-05', end: '2026-10-18' } });
+	await page.getByRole('button', { name: /Oct 5/ }).click();
+	await expect.element(field('End date')).toHaveValue('10/18/2026');
+	await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+	await expect.element(field('Start date')).toHaveValue('10/06/2026');
+});

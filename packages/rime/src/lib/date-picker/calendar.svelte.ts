@@ -251,6 +251,12 @@ export class Calendar<V> {
 		if (hadFocus) void this.#focusDay(anchor);
 	}
 
+	/** Brings a date into view and makes it the tab stop without taking focus from where the user is typing. */
+	reveal(date: string): void {
+		this.#scrollToInclude(date);
+		this.focusedDate = date;
+	}
+
 	previousMonth(): void {
 		this.#shiftView(-1);
 	}

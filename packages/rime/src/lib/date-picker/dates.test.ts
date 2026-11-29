@@ -10,7 +10,10 @@ import {
 	isIsoDate,
 	rangeLength,
 	startOfMonth,
-	today
+	today,
+	formatNumericDate,
+	numericDatePattern,
+	parseNumericDate
 } from './dates';
 
 test('isIsoDate accepts real dates only', () => {
@@ -72,4 +75,34 @@ test('functions reject invalid dates by name', () => {
 test('formatDateRange collapses shared parts and ignores the runtime timezone', () => {
 	expect(formatDateRange('2026-10-01', '2026-10-31', 'en-US', { dateStyle: 'medium' })).toBe('Oct 1 – 31, 2026');
 	expect(formatDateRange('2026-10-31', '2026-10-31', 'en-US', { dateStyle: 'medium' })).toBe('Oct 31, 2026');
+});
+
+test.each([
+	['en-US', 'MM/DD/YYYY', '03/12/2026'],
+	['en-GB', 'DD/MM/YYYY', '12/03/2026'],
+	['id-ID', 'DD/MM/YYYY', '12/03/2026'],
+	['de-DE', 'DD.MM.YYYY', '12.03.2026'],
+	['ja-JP', 'YYYY/MM/DD', '2026/03/12']
+])('%s types dates as %s', (locale, pattern, typed) => {
+	expect(numericDatePattern(locale)).toBe(pattern);
+	expect(formatNumericDate('2026-03-12', locale)).toBe(typed);
+	expect(parseNumericDate(typed, locale)).toBe('2026-03-12');
+});
+
+test('parseNumericDate accepts any separator and unpadded parts', () => {
+	expect(parseNumericDate(' 5-3-2026 ', 'en-GB')).toBe('2026-03-05');
+	expect(parseNumericDate('5 3 2026', 'en-GB')).toBe('2026-03-05');
+});
+
+test('parseNumericDate rejects dates that are not real or not complete', () => {
+	expect(parseNumericDate('02/30/2026', 'en-US')).toBeNull();
+	expect(parseNumericDate('13/13/2026', 'en-GB')).toBeNull();
+	expect(parseNumericDate('12/03/26', 'en-GB')).toBeNull();
+	expect(parseNumericDate('12/03', 'en-GB')).toBeNull();
+	expect(parseNumericDate('', 'en-GB')).toBeNull();
+});
+
+test('Arabic dates format with Latin digits and parse back', () => {
+	expect(parseNumericDate(formatNumericDate('2026-03-12', 'ar-EG'), 'ar-EG')).toBe('2026-03-12');
+	expect(numericDatePattern('ar-EG')).toBe('DD/MM/YYYY');
 });
