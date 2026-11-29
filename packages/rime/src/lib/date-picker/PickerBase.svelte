@@ -4,6 +4,7 @@
 	export type EntryArgs<V> = {
 		commit: (value: V) => void;
 		reveal: (date: string) => void;
+		isDateAllowed: (date: string) => boolean;
 		isAllowed: (value: V) => boolean;
 	};
 </script>
@@ -264,6 +265,7 @@
 	{@render entry?.({
 		commit,
 		reveal: (date) => calendar.reveal(date),
+		isDateAllowed: (date) => !strategy.isDisabled(date, null, constraints),
 		isAllowed: (next) => strategy.isValueAllowed(next, constraints)
 	})}
 	<div class={classes.body}>

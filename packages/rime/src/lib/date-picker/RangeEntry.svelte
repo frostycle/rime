@@ -13,7 +13,7 @@
 		classes: PickerClasses;
 	};
 
-	let { value, locale, labels, classes, commit, reveal, isAllowed }: Props = $props();
+	let { value, locale, labels, classes, commit, reveal, isDateAllowed, isAllowed }: Props = $props();
 
 	const id = $props.id();
 	const errorId = `${id}-error`;
@@ -37,21 +37,25 @@
 		if (date !== null) reveal(date);
 	}
 
-	function validate(endpoint: Endpoint): DateRange | { endpoint: Endpoint; message: string } {
+	function validate(): DateRange | { endpoint: Endpoint; message: string } {
 		const start = parseNumericDate(text.start, locale);
 		if (start === null) return { endpoint: 'start', message: labels.invalidDate };
 		const end = parseNumericDate(text.end, locale);
 		if (end === null) return { endpoint: 'end', message: labels.invalidDate };
 		if (compareDates(end, start) < 0) return { endpoint: 'end', message: labels.endBeforeStart };
-		if (!isAllowed({ start, end })) return { endpoint, message: labels.unavailable };
+		if (!isDateAllowed(start)) return { endpoint: 'start', message: labels.unavailable };
+		// Both endpoints are allowed, so what remains is the length limit, which the end decides.
+		if (!isDateAllowed(end) || !isAllowed({ start, end })) {
+			return { endpoint: 'end', message: labels.unavailable };
+		}
 		return { start, end };
 	}
 
-	function onkeydown(endpoint: Endpoint, event: KeyboardEvent): void {
+	function onkeydown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter') return;
 		// Enter would otherwise submit the surrounding form with the old value.
 		event.preventDefault();
-		const result = validate(endpoint);
+		const result = validate();
 		if ('message' in result) {
 			error = result;
 		} else {
@@ -72,15 +76,15 @@
 				placeholder={pattern}
 				value={text[endpoint]}
 				aria-invalid={invalid || undefined}
-				aria-describedby={invalid ? errorId : undefined}
+				aria-describedby={errorId}
 				data-invalid={invalid ? '' : undefined}
 				class={classes.entryInput}
 				oninput={(event) => oninput(endpoint, event.currentTarget.value)}
-				onkeydown={(event) => onkeydown(endpoint, event)}
+				{onkeydown}
 			/>
 		</label>
 	{/each}
-	<p id={errorId} aria-live="polite" class={classes.entryError} hidden={error === null}>
-		{error?.message ?? ''}
-	</p>
+	<!-- Never hidden: screen readers skip live-region changes made while it is hidden. Both fields
+	     point at it, so the error is read out whichever field holds focus. -->
+	<p id={errorId} aria-live="polite" class={classes.entryError}>{error?.message ?? ''}</p>
 </div>

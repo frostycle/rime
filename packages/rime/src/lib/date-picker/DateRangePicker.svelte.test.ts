@@ -212,3 +212,24 @@ test('the typed fields follow a range picked on the calendar', async () => {
 	await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
 	await expect.element(field('Start date')).toHaveValue('10/06/2026');
 });
+
+test('an error is described on whichever field has focus', async () => {
+	await render(RangeFixture, { typedEntry: true });
+	await open();
+	await field('Start date').fill('10/20/2026');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('End date')).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(field('Start date')).not.toHaveAttribute('aria-invalid');
+	await expect.element(field('Start date')).toHaveFocus();
+	await expect.element(field('Start date')).toHaveAccessibleDescription('Enter a real date');
+});
+
+test('an unavailable start is flagged on Start, wherever Enter is pressed', async () => {
+	await render(RangeFixture, { typedEntry: true, min: '2026-10-01' });
+	await open();
+	await field('Start date').fill('09/20/2026');
+	await field('End date').fill('10/20/2026');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('Start date')).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(field('End date')).not.toHaveAttribute('aria-invalid');
+});
