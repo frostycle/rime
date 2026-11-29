@@ -47,7 +47,7 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			type: 'boolean',
 			default: 'false',
 			notes:
-				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Eight unseparated digits also work, for phone keypads without a separator. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
+				"Adds Start and End text fields above the calendar, typed in the locale's numeric order (DD/MM/YYYY for en-GB). A real typed date brings the calendar to it. Eight unseparated digits also work, for phone keypads without a separator. Full-width and Arabic-Indic digits are read as well, and an Enter that confirms an IME composition is ignored. Enter commits a valid range; an invalid date, a reversed range or one outside the constraints shows an inline error, keeps focus and commits nothing. Enter never submits the surrounding form.",
 			appliesTo: 'range'
 		},
 		disabled: { type: 'boolean', notes: 'Renders no hidden inputs.', appliesTo: 'both' },

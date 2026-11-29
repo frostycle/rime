@@ -120,3 +120,14 @@ test('parseNumericDate splits eight unseparated digits by the locale order', () 
 	expect(parseNumericDate('1232026', 'en-GB')).toBeNull();
 	expect(parseNumericDate('30022026', 'en-GB')).toBeNull();
 });
+
+test('parseNumericDate reads full-width, Arabic-Indic and Persian digits', () => {
+	expect(parseNumericDate('２０２６/０３/１２', 'ja-JP')).toBe('2026-03-12');
+	expect(parseNumericDate('١٢/٠٣/٢٠٢٦', 'ar-EG')).toBe('2026-03-12');
+	expect(parseNumericDate('۱۲/۰۳/۲۰۲۶', 'en-GB')).toBe('2026-03-12');
+});
+
+test('years below 1000 format with four digits and parse back', () => {
+	expect(formatNumericDate('0999-01-05', 'en-GB')).toBe('05/01/0999');
+	expect(parseNumericDate(formatNumericDate('0999-01-05', 'en-GB'), 'en-GB')).toBe('0999-01-05');
+});

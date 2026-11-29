@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { isComposing } from '../internal/interaction.js';
 	import { compareDates, formatNumericDate, numericDatePattern, parseNumericDate } from './dates.js';
 	import type { EntryArgs } from './PickerBase.svelte';
 	import type { DateRange } from './selection.js';
@@ -44,23 +46,28 @@
 		if (end === null) return { endpoint: 'end', message: labels.invalidDate };
 		if (compareDates(end, start) < 0) return { endpoint: 'end', message: labels.endBeforeStart };
 		if (!isDateAllowed(start)) return { endpoint: 'start', message: labels.unavailable };
-		// Both endpoints are allowed, so what remains is the length limit, which the end decides.
+		// The start is allowed, so a disabled end or a broken length limit is blamed on End.
 		if (!isDateAllowed(end) || !isAllowed({ start, end })) {
 			return { endpoint: 'end', message: labels.unavailable };
 		}
 		return { start, end };
 	}
 
-	function onkeydown(event: KeyboardEvent): void {
-		if (event.key !== 'Enter') return;
+	async function onkeydown(event: KeyboardEvent): Promise<void> {
+		// This Enter confirms an IME conversion, not the date.
+		if (event.key !== 'Enter' || isComposing(event)) return;
 		// Enter would otherwise submit the surrounding form with the old value.
 		event.preventDefault();
 		const result = validate();
-		if ('message' in result) {
-			error = result;
-		} else {
+		if (!('message' in result)) {
 			commit(result);
+			return;
 		}
+		// A live region only speaks when its text changes, so a repeat of the same error
+		// is cleared first to be announced again.
+		error = null;
+		await tick();
+		error = result;
 	}
 </script>
 

@@ -233,3 +233,27 @@ test('an unavailable start is flagged on Start, wherever Enter is pressed', asyn
 	await expect.element(field('Start date')).toHaveAttribute('aria-invalid', 'true');
 	await expect.element(field('End date')).not.toHaveAttribute('aria-invalid');
 });
+
+test('an Enter that confirms an IME composition neither commits nor validates', async () => {
+	const onchange = vi.fn();
+	await render(RangeFixture, { typedEntry: true, locale: 'ja-JP', onchange });
+	await open();
+	await field('Start date').fill('2026/03/12');
+	await field('End date').fill('2026/03/20');
+	const input = field('End date').element();
+	input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+	input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true }));
+	expect(onchange).not.toHaveBeenCalled();
+	await expect.element(page.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('a repeated failed Enter shows the error again', async () => {
+	await render(RangeFixture, { typedEntry: true });
+	await open();
+	await field('Start date').fill('02/30/2026');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('Start date')).toHaveAccessibleDescription('Enter a real date');
+	await userEvent.keyboard('{Enter}');
+	await expect.element(field('Start date')).toHaveAccessibleDescription('Enter a real date');
+	await expect.element(field('Start date')).toHaveAttribute('aria-invalid', 'true');
+});
