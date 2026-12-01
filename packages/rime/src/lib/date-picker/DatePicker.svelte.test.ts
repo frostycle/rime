@@ -84,6 +84,14 @@ test('snippets replace the year and month grids and cells', async () => {
 	await expect.element(page.getByRole('grid', { name: 'February 1999' })).toBeVisible();
 });
 
+test('titleProps keep type button in the year view, so a custom title button never submits a form', async () => {
+	await render(AllSnippetsFixture);
+	await page.getByTestId('custom-trigger').click();
+	await page.getByTestId('custom-title').click();
+	await expect.element(page.getByTestId('custom-period-grid')).toBeVisible();
+	await expect.element(page.getByTestId('custom-title')).toHaveAttribute('type', 'button');
+});
+
 test('default elements take classes and expose data attributes', async () => {
 	await render(DatePicker, { value: '2026-10-15', classes: { day: 'my-day', popup: 'my-popup' } });
 	await page.getByRole('button', { name: 'Oct 15, 2026' }).click();

@@ -196,3 +196,18 @@ test('a view chosen while open is kept through the closing transition', async ()
 		style.remove();
 	}
 });
+
+test('with startView year, reopening after closing from the months focuses the value year again', async () => {
+	await render(DatePicker, { value: '1986-03-14', startView: 'year' });
+	const trigger = page.getByRole('button', { name: 'Mar 14, 1986' });
+	await trigger.click();
+	await year(1950).click();
+	await expect.element(monthGrid).toBeVisible();
+	await trigger.click();
+	await expect.element(dialog).not.toBeInTheDocument();
+	await trigger.click();
+	await expect.element(yearGrid).toBeVisible();
+	await expect.element(year(1986)).toHaveFocus();
+	await userEvent.keyboard('{Escape}');
+	await expect.element(page.getByRole('grid', { name: 'March 1986' })).toBeVisible();
+});

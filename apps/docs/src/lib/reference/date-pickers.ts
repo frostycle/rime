@@ -92,7 +92,7 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		header: {
 			args: 'view, title, titleProps, previousProps, nextProps',
 			notes:
-				"Rendered per month in the day view, once in the year and month views. Spread titleProps onto a <button>: it opens the years, except in the year view, where the title is plain text. In the day view previousProps is null except on the first month, nextProps except on the last; in the month view they step a year; in the year view both are null."
+				"Rendered per month in the day view, once in the year and month views. Spread titleProps onto a <button>: it always carries type 'button', and opens the years except in the year view, where it has no action. In the day view previousProps is null except on the first month, nextProps except on the last; in the month view they step a year; in the year view both are null."
 		},
 		grid: {
 			args: 'month, weekdays, weeks, props, renderDay',

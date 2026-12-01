@@ -166,8 +166,8 @@
 		if (!popover.open) return;
 		untrack(() => {
 			calendar.show();
+			periodView.reset();
 			if (startView === 'year') periodView.openYears();
-			else periodView.reset();
 		});
 	});
 
@@ -216,11 +216,10 @@
 	}
 
 	function titlePropsOf(index: number): ElementProps {
-		const base = { 'aria-live': 'polite' };
+		const base = { 'aria-live': 'polite', type: 'button' };
 		if (periodView.view === 'year') return base;
 		return {
 			...base,
-			type: 'button',
 			'aria-label': `${resolvedLabels.chooseYear}, ${titleOf(index)}`,
 			onclick: () => periodView.openYears(),
 			...interactionProps
@@ -283,7 +282,7 @@
 			<button {...previousProps} class={classes.nav}><span aria-hidden="true">‹</span></button>
 		{/if}
 		{#if periodView.view === 'year'}
-			<div {...titleProps} class={classes.title}>{titleOf(index)}</div>
+			<div aria-live="polite" class={classes.title}>{titleOf(index)}</div>
 		{:else}
 			<button {...titleProps} class={classes.title}>{titleOf(index)}</button>
 		{/if}
