@@ -18,6 +18,10 @@ export type CalendarLabels = {
 	nextMonth: string;
 	dialog: string;
 	inRange: string;
+	chooseYear: string;
+	chooseMonth: string;
+	previousYear: string;
+	nextYear: string;
 };
 
 export type CalendarOptions<V> = Constraints & {
@@ -46,6 +50,12 @@ export type DayState = {
 
 const DAYS_PER_WEEK = 7;
 const MONTHS_PER_YEAR = 12;
+
+function monthsBetween(from: string, to: string): number {
+	const [fromYear, fromMonth] = from.split('-').map(Number);
+	const [toYear, toMonth] = to.split('-').map(Number);
+	return (toYear - fromYear) * MONTHS_PER_YEAR + (toMonth - fromMonth);
+}
 
 function dataFlag(on: boolean): '' | undefined {
 	return on ? '' : undefined;
@@ -255,6 +265,15 @@ export class Calendar<V> {
 	reveal(date: string): void {
 		this.#scrollToInclude(date);
 		this.focusedDate = this.#isDisabled(date) ? (this.#firstEnabledInView() ?? date) : date;
+	}
+
+	showMonth(month: string): void {
+		this.#firstMonth = month;
+		if (!this.#isInView(this.focusedDate)) {
+			const sameDay = addMonths(this.focusedDate, monthsBetween(startOfMonth(this.focusedDate), month));
+			this.focusedDate = this.#isDisabled(sameDay) ? (this.#firstEnabledInView() ?? month) : sameDay;
+		}
+		void this.#focusDay(this.focusedDate);
 	}
 
 	previousMonth(): void {
