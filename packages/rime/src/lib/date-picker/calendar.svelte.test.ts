@@ -205,3 +205,25 @@ test('reveal keeps the date as the tab stop when its whole month is disabled, as
 	expect(calendar.grids[0].month).toBe('2027-01-01');
 	expect(calendar.focusedDate).toBe('2027-01-10');
 });
+
+test('showMonth keeps the day of month, clamped', () => {
+	const calendar = setup({ value: '2026-01-31' });
+	calendar.showMonth('1986-02-01');
+	expect(calendar.grids[0].month).toBe('1986-02-01');
+	expect(calendar.focusedDate).toBe('1986-02-28');
+});
+
+test('showMonth falls back to the first enabled day', () => {
+	const calendar = setup({
+		value: '2026-01-15',
+		isDateDisabled: (d) => d >= '1986-03-01' && d <= '1986-03-20'
+	});
+	calendar.showMonth('1986-03-01');
+	expect(calendar.focusedDate).toBe('1986-03-21');
+});
+
+test('with months={2}, showMonth puts the month first', () => {
+	const calendar = setup({ value: '2026-10-15', months: 2 });
+	calendar.showMonth('1986-03-01');
+	expect(calendar.grids.map((g) => g.month)).toEqual(['1986-03-01', '1986-04-01']);
+});

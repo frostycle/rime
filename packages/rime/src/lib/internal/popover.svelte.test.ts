@@ -49,6 +49,27 @@ test('Escape closes and returns focus to the trigger', async () => {
 	await expect.element(trigger).toHaveFocus();
 });
 
+test('onEscape returning true keeps the popover open and consumes the key', async () => {
+	await renderFixture({ onEscape: () => true });
+	await trigger.click();
+	await expect.element(content).toBeVisible();
+	const seen = vi.fn();
+	document.addEventListener('keydown', seen);
+	await userEvent.keyboard('{Escape}');
+	document.removeEventListener('keydown', seen);
+	await expect.element(content).toBeVisible();
+	expect(onClose).not.toHaveBeenCalled();
+	expect(seen).not.toHaveBeenCalled();
+});
+
+test('onEscape returning false closes with reason escape', async () => {
+	await renderFixture({ onEscape: () => false });
+	await trigger.click();
+	await expect.element(content).toBeVisible();
+	await userEvent.keyboard('{Escape}');
+	expect(onClose).toHaveBeenCalledExactlyOnceWith('escape');
+});
+
 test.each([
 	['isComposing', { isComposing: true }],
 	['keyCode 229', { keyCode: 229 }]
