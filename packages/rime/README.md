@@ -42,6 +42,12 @@ Requires `svelte@^5.29.0` and a browser with the `popover` attribute (Baseline 2
 
 Values are `YYYY-MM-DD` strings, never `Date` objects, so a selection cannot shift by a day across timezones. A range is `{ start, end }`.
 
+The month title opens a grid of years, then months, so a date far away is a few picks off. For a birthdate, open there directly:
+
+```svelte
+<DatePicker bind:value={birthdate} name="birthdate" startView="year" max={today()} />
+```
+
 ## Dropdown menu
 
 A button that opens a list of actions and links, defined as data.
@@ -122,6 +128,25 @@ A text input that narrows a list as the user types and sets one value. You filte
 <Combobox id="timezone" items={visible} bind:value={timezone} bind:query name="timezone" placeholder="Search timezones" />
 ```
 
+## Switch
+
+An on/off toggle for settings. It renders a `button` with the switch role and wires its label and description.
+
+```svelte
+<script>
+	import { Switch } from '@frostycle/rime/switch';
+
+	let wifi = $state(true);
+</script>
+
+<Switch
+	label="Wi-Fi"
+	description="Join known networks automatically."
+	bind:checked={wifi}
+	onchange={(checked) => saveSetting('wifi', checked)}
+/>
+```
+
 ## Documentation
 
 Props, snippets, keyboard support, state attributes and Tailwind recipes are on [https://rime.frostycle.com](https://rime.frostycle.com).
@@ -132,6 +157,7 @@ Props, snippets, keyboard support, state attributes and Tailwind recipes are on 
 - [Native select](https://rime.frostycle.com/native-select)
 - [Select](https://rime.frostycle.com/select)
 - [Styling](https://rime.frostycle.com/styling)
+- [Switch](https://rime.frostycle.com/switch)
 
 ## License
 
