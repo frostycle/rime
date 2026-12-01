@@ -4,11 +4,13 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RecipeSection from '#lib/components/RecipeSection.svelte';
 	import ReferenceSections from '#lib/components/ReferenceSections.svelte';
+	import DateField from '#lib/demos/DateField.svelte';
 	import RangeDemo from '#lib/demos/RangeDemo.svelte';
 	import pickerClasses from '#lib/demos/picker-classes.ts?raw';
 	import recipe from '#lib/demos/DateRangeField.svelte?raw';
 	import { datePickers } from '#lib/reference/date-pickers.js';
-	import { inlineCode, prose } from '#lib/styles.js';
+	import { demoCard, inlineCode, prose } from '#lib/styles.js';
+	import { today } from '@frostycle/rime/date-picker';
 
 	const usage = `<script>
 	import { DateRangePicker, addDays, today } from '@frostycle/rime/date-picker';
@@ -39,6 +41,10 @@
 	const singleUsage = `<form method="GET">
 	<DatePicker bind:value={due} name="due" min={today()} required />
 </form>`;
+
+	const birthdateUsage = `<DatePicker bind:value={birthdate} name="birthdate" startView="year" max={today()} />`;
+
+	let birthdate = $state<string | null>(null);
 
 	const recipeUsage = '<DateRangeField bind:value={period} months={2} {presets} />';
 
@@ -79,6 +85,17 @@ const value = isIsoDate(from) ? from : null;`;
 		blocks submit while nothing is chosen.
 	</p>
 	<div class="mt-4"><CodeBlock code={singleUsage} label="Date picker usage in a form" /></div>
+</DocSection>
+
+<DocSection id="birthdate" title="Birthdates">
+	<p class={prose}>
+		With <code class={inlineCode}>startView="year"</code> the popup opens on a grid of years, then months, then days,
+		so a date decades back is three picks away. In any picker, the month title opens the same views.
+	</p>
+	<div class="mt-4"><CodeBlock code={birthdateUsage} label="Birthdate picker" /></div>
+	<div class="mt-4 {demoCard}">
+		<DateField bind:value={birthdate} startView="year" max={today()} />
+	</div>
 </DocSection>
 
 <ReferenceSections reference={datePickers} name="Date picker">
