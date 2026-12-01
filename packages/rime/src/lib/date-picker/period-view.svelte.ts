@@ -74,9 +74,11 @@ export class PeriodView {
 	yearBounds = $derived.by(() => {
 		const { min, max } = this.#options();
 		const thisYear = yearOf(today());
+		const minYear = min === undefined ? undefined : yearOf(min);
+		const maxYear = max === undefined ? undefined : yearOf(max);
 		return {
-			first: min === undefined ? thisYear - DEFAULT_YEAR_SPAN : yearOf(min),
-			last: max === undefined ? thisYear + DEFAULT_YEAR_SPAN : yearOf(max)
+			first: minYear ?? Math.min(thisYear, maxYear ?? thisYear) - DEFAULT_YEAR_SPAN,
+			last: maxYear ?? Math.max(thisYear, minYear ?? thisYear) + DEFAULT_YEAR_SPAN
 		};
 	});
 
@@ -179,6 +181,7 @@ export class PeriodView {
 		if (event.key === 'PageDown' || event.key === 'PageUp') {
 			event.preventDefault();
 			this.stepYear(event.key === 'PageDown' ? 1 : -1);
+			void this.#focusCell(false);
 			return;
 		}
 		const delta = this.#targetOfKey(event, MONTH_COLUMNS, this.focusedMonth);
@@ -222,7 +225,6 @@ export class PeriodView {
 	stepYear(delta: 1 | -1): void {
 		const { first, last } = this.yearBounds;
 		this.focusedYear = clamp(this.focusedYear + delta, first, last);
-		void this.#focusCell(false);
 	}
 
 	back(): boolean {

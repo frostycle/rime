@@ -154,3 +154,45 @@ test.each(['year', 'month'] as const)('the %s view has no axe violations', async
 	const { violations } = await axe.run(document.body);
 	expect(violations.map(({ id, nodes }) => ({ id, html: nodes[0].html }))).toEqual([]);
 });
+
+test('the year arrows keep focus, so they can be pressed again', async () => {
+	await render(DatePicker, { value: '2026-05-14' });
+	await openYears('May 14, 2026', 'May 2026');
+	await year(1986).click();
+	const nextYear = page.getByRole('button', { name: 'Next year' });
+	(nextYear.element() as HTMLElement).focus();
+	await userEvent.keyboard('{Enter}');
+	await expect.element(page.getByRole('button', { name: 'Choose year, 1987' })).toBeVisible();
+	await expect.element(nextYear).toHaveFocus();
+	await userEvent.keyboard('{Enter}');
+	await expect.element(page.getByRole('button', { name: 'Choose year, 1988' })).toBeVisible();
+});
+
+test('Escape from the years refocuses the day that was focused', async () => {
+	await render(DatePicker, { value: '2026-05-14', months: 2 });
+	await page.getByRole('button', { name: 'May 14, 2026' }).click();
+	const juneTenth = page.getByRole('button', { name: 'Wednesday, June 10, 2026' });
+	(juneTenth.element() as HTMLElement).focus();
+	await page.getByRole('button', { name: 'Choose year, June 2026' }).click();
+	await expect.element(yearGrid).toBeVisible();
+	await userEvent.keyboard('{Escape}');
+	await expect.element(juneTenth).toHaveFocus();
+});
+
+test('a view chosen while open is kept through the closing transition', async () => {
+	const style = document.createElement('style');
+	style.textContent = '.fade { transition: opacity 400ms linear; } .fade[data-closed] { opacity: 0; }';
+	document.head.append(style);
+	try {
+		await render(DatePicker, { value: '2026-05-14', transition: true, classes: { popup: 'fade' } });
+		await openYears('May 14, 2026', 'May 2026');
+		await page.getByRole('button', { name: 'May 14, 2026' }).click();
+		await expect.poll(() => document.querySelector('[popover]')?.hasAttribute('data-leave')).toBe(true);
+		expect(document.querySelector('[popover]')!.getAttribute('data-view')).toBe('year');
+		await expect.poll(() => document.querySelector('[popover]')).toBeNull();
+		await page.getByRole('button', { name: 'May 14, 2026' }).click();
+		await expect.element(dialog).toHaveAttribute('data-view', 'day');
+	} finally {
+		style.remove();
+	}
+});

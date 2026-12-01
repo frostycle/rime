@@ -88,14 +88,10 @@
 
 	let root: HTMLElement | null = null;
 
-	const popover = new Popover(
-		id,
-		() => {
-			calendar.reset();
-			periodView.reset();
-		},
-		{ animated: () => transition, onEscape: () => periodView.back() }
-	);
+	const popover = new Popover(id, () => calendar.reset(), {
+		animated: () => transition,
+		onEscape: () => periodView.back()
+	});
 
 	const validation = new ConstraintValidation({
 		trigger: () => popover.triggerElement,
@@ -171,6 +167,7 @@
 		untrack(() => {
 			calendar.show();
 			if (startView === 'year') periodView.openYears();
+			else periodView.reset();
 		});
 	});
 
