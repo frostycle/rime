@@ -1,5 +1,6 @@
 import { tick } from 'svelte';
 import { interactionProps } from '../internal/interaction.js';
+import type { CalendarLabels } from './calendar.svelte.js';
 import { endOfMonth, formatDate, today } from './dates.js';
 import type { ElementProps } from './types.js';
 
@@ -13,12 +14,10 @@ export type PeriodCellState = {
 	disabled: boolean;
 };
 
-export type PeriodLabels = {
-	chooseYear: string;
-	chooseMonth: string;
-	previousYear: string;
-	nextYear: string;
-};
+export type PeriodLabels = Pick<
+	CalendarLabels,
+	'chooseYear' | 'chooseMonth' | 'previousYear' | 'nextYear'
+>;
 
 export type PeriodViewOptions = {
 	min?: string;
@@ -126,7 +125,7 @@ export class PeriodView {
 			const start = firstOfMonth(year, month);
 			return {
 				value: month,
-				label: formatDate(start, locale, { month: 'short' }),
+				label: formatDate(start, locale, { month: 'long' }),
 				selected: anchor !== null && yearOf(anchor) === year && monthOf(anchor) === month,
 				current: yearOf(now) === year && monthOf(now) === month,
 				disabled: (min !== undefined && endOfMonth(start) < min) || (max !== undefined && start > max)

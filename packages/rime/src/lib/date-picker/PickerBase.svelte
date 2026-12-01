@@ -19,6 +19,7 @@
 	import { Popover } from '../internal/popover.svelte.js';
 	import { Calendar, type CalendarLabels } from './calendar.svelte.js';
 	import type { MonthGrid } from './month-grid.js';
+	import { PeriodView, type PeriodCellState } from './period-view.svelte.js';
 	import type { SelectionStrategy } from './selection.js';
 	import type { CommonPickerProps, ElementProps, Preset, ResolvedPreset } from './types.js';
 
@@ -26,7 +27,11 @@
 		previousMonth: 'Previous month',
 		nextMonth: 'Next month',
 		dialog: 'Choose date',
-		inRange: 'in selected range'
+		inRange: 'in selected range',
+		chooseYear: 'Choose year',
+		chooseMonth: 'Choose month',
+		previousYear: 'Previous year',
+		nextYear: 'Next year'
 	};
 	const ROOT_KEY = createAttachmentKey();
 
@@ -51,6 +56,7 @@
 		presets = [],
 		locale = 'en-US',
 		weekStartsOn,
+		startView = 'day',
 		labels,
 		disabled = false,
 		required = false,
@@ -61,6 +67,8 @@
 		header,
 		grid,
 		day,
+		periodGrid,
+		periodCell,
 		presetList,
 		strategy,
 		formatLabel,
@@ -80,7 +88,14 @@
 
 	let root: HTMLElement | null = null;
 
-	const popover = new Popover(id, () => calendar.reset(), { animated: () => transition });
+	const popover = new Popover(
+		id,
+		() => {
+			calendar.reset();
+			periodView.reset();
+		},
+		{ animated: () => transition, onEscape: () => periodView.back() }
+	);
 
 	const validation = new ConstraintValidation({
 		trigger: () => popover.triggerElement,
@@ -100,6 +115,17 @@
 		rtl: () => root !== null && getComputedStyle(root).direction === 'rtl',
 		commit,
 		refine
+	}));
+
+	const periodView = new PeriodView(() => ({
+		min,
+		max,
+		locale,
+		anchor: () => (validatedValue === null ? null : strategy.anchor(validatedValue)),
+		visibleMonth: () => calendar.grids[0].month,
+		rtl: () => root !== null && getComputedStyle(root).direction === 'rtl',
+		labels: resolvedLabels,
+		onPickMonth: (month) => calendar.showMonth(month)
 	}));
 
 	let fieldElements = $state<HTMLInputElement[]>([]);
@@ -137,10 +163,15 @@
 	function attachRoot(element: HTMLElement) {
 		root = element;
 		calendar.setRoot(element);
+		periodView.setRoot(element);
 	}
 
 	$effect(() => {
-		if (popover.open) untrack(() => calendar.show());
+		if (!popover.open) return;
+		untrack(() => {
+			calendar.show();
+			if (startView === 'year') periodView.openYears();
+		});
 	});
 
 	$effect(() => {
@@ -172,6 +203,7 @@
 	const popupProps = $derived<ElementProps>({
 		...popover.contentProps,
 		'aria-label': resolvedLabels.dialog,
+		'data-view': periodView.view,
 		class: classes.popup,
 		[ROOT_KEY]: attachRoot
 	});
@@ -182,15 +214,34 @@
 		}))
 	);
 
-	function titleId(index: number): string {
-		return `${id}-title-${index}`;
+	function titleOf(index: number): string {
+		return periodView.view === 'day' ? calendar.grids[index].title : periodView.title;
 	}
 
 	function titlePropsOf(index: number): ElementProps {
-		return { id: titleId(index), 'aria-live': 'polite' };
+		const base = { 'aria-live': 'polite' };
+		if (periodView.view === 'year') return base;
+		return {
+			...base,
+			type: 'button',
+			'aria-label': `${resolvedLabels.chooseYear}, ${titleOf(index)}`,
+			onclick: () => periodView.openYears(),
+			...interactionProps
+		};
+	}
+
+	function stepYearProps(delta: 1 | -1): ElementProps {
+		return {
+			type: 'button',
+			'aria-label': delta < 0 ? resolvedLabels.previousYear : resolvedLabels.nextYear,
+			onclick: () => periodView.stepYear(delta),
+			...interactionProps
+		};
 	}
 
 	function previousPropsOf(index: number): ElementProps | null {
+		if (periodView.view === 'year') return null;
+		if (periodView.view === 'month') return stepYearProps(-1);
 		if (index !== 0) return null;
 		return {
 			type: 'button',
@@ -201,6 +252,8 @@
 	}
 
 	function nextPropsOf(index: number): ElementProps | null {
+		if (periodView.view === 'year') return null;
+		if (periodView.view === 'month') return stepYearProps(1);
 		if (index !== calendar.grids.length - 1) return null;
 		return {
 			type: 'button',
@@ -211,7 +264,7 @@
 	}
 
 	function gridPropsOf(index: number): ElementProps {
-		return { role: 'grid', 'aria-labelledby': titleId(index) };
+		return { role: 'grid', 'aria-label': calendar.grids[index].title };
 	}
 </script>
 
@@ -224,14 +277,19 @@
 	{/if}
 {/snippet}
 
-{#snippet defaultHeader(monthGrid: MonthGrid, index: number)}
+{#snippet defaultHeader(index: number)}
 	{@const previousProps = previousPropsOf(index)}
 	{@const nextProps = nextPropsOf(index)}
+	{@const titleProps = titlePropsOf(index)}
 	<div class={classes.header}>
 		{#if previousProps}
 			<button {...previousProps} class={classes.nav}><span aria-hidden="true">‹</span></button>
 		{/if}
-		<div {...titlePropsOf(index)} class={classes.title}>{monthGrid.title}</div>
+		{#if periodView.view === 'year'}
+			<div {...titleProps} class={classes.title}>{titleOf(index)}</div>
+		{:else}
+			<button {...titleProps} class={classes.title}>{titleOf(index)}</button>
+		{/if}
 		{#if nextProps}
 			<button {...nextProps} class={classes.nav}><span aria-hidden="true">›</span></button>
 		{/if}
@@ -261,6 +319,55 @@
 	</table>
 {/snippet}
 
+{#snippet monthHeader(index: number)}
+	{#if header}
+		{@render header({
+			view: periodView.view,
+			title: titleOf(index),
+			titleProps: titlePropsOf(index),
+			previousProps: previousPropsOf(index),
+			nextProps: nextPropsOf(index)
+		})}
+	{:else}
+		{@render defaultHeader(index)}
+	{/if}
+{/snippet}
+
+{#snippet periodCellOf(cell: PeriodCellState)}
+	{@const props = periodView.cellProps(cell)}
+	{#if periodCell}
+		{@render periodCell({ ...cell, props })}
+	{:else}
+		<button {...props} class={classes.periodCell}>{cell.label}</button>
+	{/if}
+{/snippet}
+
+{#snippet periodBody(view: 'year' | 'month')}
+	<div class={classes.month}>
+		{@render monthHeader(0)}
+		{#if periodGrid}
+			{@render periodGrid({
+				view,
+				rows: periodView.rows,
+				props: periodView.gridProps(),
+				renderCell: periodCellOf
+			})}
+		{:else}
+			<table {...periodView.gridProps()} class={classes.periodGrid}>
+				<tbody>
+					{#each periodView.rows as row, rowIndex (rowIndex)}
+						<tr>
+							{#each row as cell (cell.value)}
+								<td class={classes.cell}>{@render periodCellOf(cell)}</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{/if}
+	</div>
+{/snippet}
+
 {#snippet body()}
 	{@render entry?.({
 		commit,
@@ -288,32 +395,27 @@
 				</div>
 			{/if}
 		{/if}
-		<!-- Keyed by position: keyed by month, navigating destroys the arrow buttons and drops their focus. -->
-		{#each calendar.grids as monthGrid, index (index)}
-			<div class={classes.month}>
-				{#if header}
-					{@render header({
-						title: monthGrid.title,
-						titleProps: titlePropsOf(index),
-						previousProps: previousPropsOf(index),
-						nextProps: nextPropsOf(index)
-					})}
-				{:else}
-					{@render defaultHeader(monthGrid, index)}
-				{/if}
-				{#if grid}
-					{@render grid({
-						month: monthGrid.month,
-						weekdays: monthGrid.weekdays,
-						weeks: monthGrid.weeks,
-						props: gridPropsOf(index),
-						renderDay: dayCell
-					})}
-				{:else}
-					{@render defaultGrid(monthGrid, index)}
-				{/if}
-			</div>
-		{/each}
+		{#if periodView.view !== 'day'}
+			{@render periodBody(periodView.view)}
+		{:else}
+			<!-- Keyed by position: keyed by month, navigating destroys the arrow buttons and drops their focus. -->
+			{#each calendar.grids as monthGrid, index (index)}
+				<div class={classes.month}>
+					{@render monthHeader(index)}
+					{#if grid}
+						{@render grid({
+							month: monthGrid.month,
+							weekdays: monthGrid.weekdays,
+							weeks: monthGrid.weeks,
+							props: gridPropsOf(index),
+							renderDay: dayCell
+						})}
+					{:else}
+						{@render defaultGrid(monthGrid, index)}
+					{/if}
+				</div>
+			{/each}
+		{/if}
 	</div>
 {/snippet}
 

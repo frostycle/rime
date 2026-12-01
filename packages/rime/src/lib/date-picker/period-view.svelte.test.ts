@@ -190,7 +190,7 @@ test('selected follows the anchor and current follows today', () => {
 	expect(cell(view, 1986)).toMatchObject({ selected: true, current: false, label: '1986' });
 	expect(cell(view, 2026)).toMatchObject({ selected: false, current: true });
 	view.openMonths(1986);
-	expect(cell(view, 2)).toMatchObject({ selected: true, label: 'Mar' });
+	expect(cell(view, 2)).toMatchObject({ selected: true, label: 'March' });
 	expect(cell(view, 3).selected).toBe(false);
 	view.openMonths(2026);
 	expect(cell(view, 11).current).toBe(true);

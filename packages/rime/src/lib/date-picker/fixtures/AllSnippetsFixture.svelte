@@ -15,7 +15,7 @@
 	{#snippet header({ title, titleProps, previousProps, nextProps })}
 		<div data-testid="custom-header">
 			{#if previousProps}<button {...previousProps}>Back</button>{/if}
-			<span {...titleProps}>{title}</span>
+			<button {...titleProps} data-testid="custom-title">{title}</button>
 			{#if nextProps}<button {...nextProps}>Forward</button>{/if}
 		</div>
 	{/snippet}
@@ -34,6 +34,20 @@
 	{/snippet}
 	{#snippet day({ props, dayNumber })}
 		<button {...props} data-testid="custom-day">{dayNumber}</button>
+	{/snippet}
+	{#snippet periodGrid({ rows, props, renderCell })}
+		<div {...props} data-testid="custom-period-grid">
+			{#each rows as row, index (index)}
+				<div role="row">
+					{#each row as cell (cell.value)}
+						<span role="gridcell">{@render renderCell(cell)}</span>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	{/snippet}
+	{#snippet periodCell({ props, label })}
+		<button {...props} data-testid="custom-period-cell">{label}</button>
 	{/snippet}
 	{#snippet presetList({ presets: items, select })}
 		<div data-testid="custom-presets">

@@ -74,6 +74,16 @@ test('snippets replace trigger, popup, header, grid, day and presets', async () 
 	await expect.element(page.getByTestId('value')).toHaveTextContent('2026-10-11');
 });
 
+test('snippets replace the year and month grids and cells', async () => {
+	await render(AllSnippetsFixture);
+	await page.getByTestId('custom-trigger').click();
+	await page.getByTestId('custom-title').click();
+	await expect.element(page.getByTestId('custom-period-grid')).toBeVisible();
+	await page.getByRole('button', { name: '1999', exact: true }).click();
+	await page.getByTestId('custom-period-cell').nth(1).click();
+	await expect.element(page.getByRole('grid', { name: 'February 1999' })).toBeVisible();
+});
+
 test('default elements take classes and expose data attributes', async () => {
 	await render(DatePicker, { value: '2026-10-15', classes: { day: 'my-day', popup: 'my-popup' } });
 	await page.getByRole('button', { name: 'Oct 15, 2026' }).click();
@@ -112,13 +122,15 @@ test('presets commit immediately, and out-of-bounds presets are disabled', async
 });
 
 // WebKit's Tab skips buttons by default, as Safari does, so this order cannot be observed there.
-test.skipIf(server.browser === 'webkit')('tab order is presets, navigation, then grid', async () => {
+test.skipIf(server.browser === 'webkit')('tab order is presets, navigation and title, then grid', async () => {
 	await render(DatePicker, { value: '2026-10-15', presets: [{ label: 'P', value: () => '2026-10-20' }] });
 	await page.getByRole('button', { name: 'Oct 15, 2026' }).click();
 	await expect.element(page.getByRole('button', { name: /October 15, 2026/ })).toHaveFocus();
 	(page.getByRole('button', { name: 'P', exact: true }).element() as HTMLElement).focus();
 	await userEvent.tab();
 	await expect.element(page.getByRole('button', { name: 'Previous month' })).toHaveFocus();
+	await userEvent.tab();
+	await expect.element(page.getByRole('button', { name: 'Choose year, October 2026' })).toHaveFocus();
 	await userEvent.tab();
 	await expect.element(page.getByRole('button', { name: 'Next month' })).toHaveFocus();
 	await userEvent.tab();
@@ -153,7 +165,7 @@ test('inside a modal dialog, the popup is on top and Escape closes only the popu
 test('inside a focusable ancestor, clicking the popup does not close it', async () => {
 	await render(FocusableAncestorFixture);
 	await page.getByRole('button', { name: 'Oct 15, 2026' }).click();
-	await page.getByText('October 2026').click();
+	await page.getByRole('columnheader').first().click();
 	await expect.element(page.getByRole('dialog')).toBeVisible();
 	await page.getByRole('button', { name: 'Next month' }).click();
 	await expect.element(page.getByText('November 2026')).toBeVisible();
