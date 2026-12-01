@@ -37,10 +37,17 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			notes: '',
 			appliesTo: 'both'
 		},
-		labels: {
-			type: '{ previousMonth, nextMonth, dialog, inRange }; range adds { start, end, invalidDate, endBeforeStart, unavailable }',
+		startView: {
+			type: "'day' | 'year'",
+			default: "'day'",
 			notes:
-				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range. The range-only labels name the typed fields and their errors.',
+				"Where the popup opens. 'year' suits a birthdate: years, then months, then days. The month title opens the years in either case. Picking a year or month only moves the calendar; the value changes when a day is picked.",
+			appliesTo: 'both'
+		},
+		labels: {
+			type: '{ previousMonth, nextMonth, dialog, inRange, chooseYear, chooseMonth, previousYear, nextYear }; range adds { start, end, invalidDate, endBeforeStart, unavailable }',
+			notes:
+				'Accessible names. dialog also labels the default trigger when empty; inRange is appended to the name of days inside a range. chooseYear starts the name of the title button and names the year grid; chooseMonth names the month grid; previousYear and nextYear name the arrows in the month view. The range-only labels name the typed fields and their errors.',
 			appliesTo: 'both'
 		},
 		typedEntry: {
@@ -76,16 +83,16 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			appliesTo: 'range'
 		},
 		classes: {
-			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset, entry, entryField, entryLabel, entryInput, entryError }',
+			type: '{ trigger, popup, body, month, header, title, nav, grid, weekday, cell, day, presets, preset, periodGrid, periodCell, entry, entryField, entryLabel, entryInput, entryError }',
 			notes: 'Classes for default-rendered elements. The entry classes apply with typedEntry; entryInput carries data-invalid while its field is in error. The entryError element stays in the page while empty, so its live region is announced; hide it visually with a style such as empty:hidden, not the hidden attribute.',
 			appliesTo: 'both'
 		},
 		trigger: { args: 'props, label, value, open, clear' },
 		popup: { args: 'props, content', notes: 'Render content for the default body.' },
 		header: {
-			args: 'title, titleProps, previousProps, nextProps',
+			args: 'view, title, titleProps, previousProps, nextProps',
 			notes:
-				'Rendered per month. previousProps is null except on the first month, nextProps except on the last.'
+				"Rendered per month in the day view, once in the year and month views. Spread titleProps onto a <button>: it opens the years, except in the year view, where the title is plain text. In the day view previousProps is null except on the first month, nextProps except on the last; in the month view they step a year; in the year view both are null."
 		},
 		grid: {
 			args: 'month, weekdays, weeks, props, renderDay',
@@ -96,6 +103,15 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 			args: 'date, dayNumber, props, selected, inRange, rangeStart, rangeEnd, preview, isToday, disabled',
 			notes: 'Spread props onto a <button>: Enter and Space rely on its native click.'
 		},
+		periodGrid: {
+			args: 'view, rows, props, renderCell',
+			notes:
+				"Replaces the year or month grid. view is 'year' or 'month'. Call {@render renderCell(cell)} for each cell in rows. Making the year grid scroll is up to your styles; the focused year is scrolled into view when the grid opens."
+		},
+		periodCell: {
+			args: 'value, label, selected, current, disabled, props',
+			notes: 'value is the year, or the month from 0 to 11. Spread props onto a <button>.'
+		},
 		presetList: { args: 'presets, select', notes: 'Each preset carries disabled.' }
 	},
 	keyboard: [
@@ -105,21 +121,36 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		},
 		{ keys: 'Up, Down', action: 'Same weekday in the previous or next week' },
 		{ keys: 'Home, End', action: 'First or last day of the week' },
-		{ keys: 'PageUp, PageDown', action: 'Same date in the previous or next month' },
+		{
+			keys: 'PageUp, PageDown',
+			action:
+				'Same date in the previous or next month. Year view: twenty years. Month view: the same month in the previous or next year'
+		},
 		{ keys: 'Shift + PageUp, PageDown', action: 'Same date in the previous or next year' },
 		{
 			keys: 'Shift + Arrow',
 			action: 'DateRangePicker, on a range endpoint: move that endpoint a day or a week and apply it, leaving the popup open'
 		},
 		{ keys: 'Enter, Space', action: 'Pick the focused day' },
-		{ keys: 'Escape', action: 'Close and return focus to the trigger' },
+		{
+			keys: 'Left, Right, Up, Down',
+			action: 'Year view: a year, or a row of four. Month view: a month, or a row of three, within the year'
+		},
+		{
+			keys: 'Escape',
+			action: 'Month view: back to the years. Year view: back to the days. Day view: close and return focus to the trigger'
+		},
 		{ keys: 'Tab', action: 'Move through the popup. Moving focus out of it closes it' }
 	],
 	attributes: [
 		{ element: 'Trigger', attributes: triggerAttributes },
 		{
 			element: 'Popup',
-			attributes: 'data-open, plus data-closed, data-enter and data-leave with transition'
+			attributes: "data-open and data-view ('day', 'year' or 'month'), plus data-closed, data-enter and data-leave with transition"
+		},
+		{
+			element: 'Year and month cells',
+			attributes: 'data-selected, data-today, data-disabled, data-hover, data-focus, data-active'
 		},
 		{
 			element: 'Day',

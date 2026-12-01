@@ -37,7 +37,7 @@ for (const [label, file] of [
 test('every documented prop of both pickers is listed', async ({ page }) => {
 	await page.goto('/date-pickers');
 	const props = page.locator('section[aria-labelledby="props"]');
-	for (const name of ['value', 'min', 'max', 'isDateDisabled', 'months', 'presets', 'minDays', 'maxDays', 'startName', 'endName', 'name']) {
+	for (const name of ['value', 'min', 'max', 'isDateDisabled', 'months', 'presets', 'minDays', 'maxDays', 'startName', 'endName', 'name', 'startView']) {
 		await expect(props.getByRole('cell', { name, exact: true }).first()).toBeVisible();
 	}
 });
@@ -45,5 +45,17 @@ test('every documented prop of both pickers is listed', async ({ page }) => {
 test('the page has its sections in order', async ({ page }) => {
 	await page.goto('/date-pickers');
 	const found = await page.locator('main h2').evaluateAll((nodes) => nodes.map((node) => node.id));
-	expect(found).toEqual(['demo', 'usage', 'props', 'snippets', 'keyboard', 'attributes', 'recipe', 'url-values', 'non-modal']);
+	expect(found).toEqual(['demo', 'usage', 'birthdate', 'props', 'snippets', 'keyboard', 'attributes', 'recipe', 'url-values', 'non-modal']);
+});
+
+test('the birthdate example opens on the years and reaches a date in three picks', async ({ page }) => {
+	await page.goto('/date-pickers');
+	const section = page.locator('section[aria-labelledby="birthdate"]');
+	await section.getByRole('button', { name: 'Choose date' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Choose date' });
+	await expect(dialog.getByRole('grid', { name: 'Choose year' })).toBeVisible();
+	await dialog.getByRole('button', { name: '1986', exact: true }).click();
+	await dialog.getByRole('button', { name: 'March 1986' }).click();
+	await dialog.getByRole('button', { name: /March 14, 1986/ }).click();
+	await expect(section.getByRole('button', { name: 'Mar 14, 1986' })).toBeVisible();
 });

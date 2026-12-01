@@ -10,9 +10,13 @@ export const pickerClasses: PickerClasses = {
 	preset:
 		'rounded-md px-2 py-1 text-start text-sm data-hover:bg-gray-100 data-focus:outline-2 data-focus:outline-blue-600 disabled:opacity-40 dark:data-hover:bg-gray-700',
 	header: 'mb-2 flex items-center gap-2',
-	title: 'flex-1 text-center text-sm font-semibold',
+	title:
+		'flex-1 rounded-md py-1 text-center text-sm font-semibold data-hover:bg-gray-100 data-focus:outline-2 data-focus:outline-blue-600 dark:data-hover:bg-gray-700',
 	nav: 'size-8 rounded-md data-hover:bg-gray-100 data-focus:outline-2 data-focus:outline-blue-600 dark:data-hover:bg-gray-700',
 	weekday: 'pb-1 text-xs font-medium text-gray-500 dark:text-gray-400',
 	cell: 'p-0',
+	periodGrid: 'block max-h-72 w-72 overflow-y-auto',
+	periodCell:
+		'h-10 w-full rounded-md px-2 text-sm data-hover:bg-gray-100 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-blue-600 data-today:font-bold data-selected:bg-blue-600 data-selected:text-white data-disabled:opacity-40 dark:data-hover:bg-gray-700 dark:data-selected:bg-blue-600',
 	day: 'size-9 rounded-md text-sm data-hover:bg-gray-100 data-focus:outline-2 data-focus:outline-blue-600 data-today:font-bold data-in-range:rounded-none data-in-range:bg-blue-100 data-range-start:rounded-s-md data-range-end:rounded-e-md data-range-start:bg-blue-600 data-range-start:text-white data-range-end:bg-blue-600 data-range-end:text-white data-selected:bg-blue-600 data-selected:text-white data-disabled:opacity-40 dark:data-hover:bg-gray-700 dark:data-in-range:bg-blue-900 dark:data-range-start:bg-blue-600 dark:data-range-end:bg-blue-600 dark:data-selected:bg-blue-600'
 };
