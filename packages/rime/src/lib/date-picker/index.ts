@@ -11,6 +11,7 @@ export {
 } from './dates.js';
 export type { CalendarLabels, DayState } from './calendar.svelte.js';
 export type { DateRange } from './selection.js';
+export type { PeriodCellState, View } from './period-view.svelte.js';
 export type { Weekday } from './month-grid.js';
 export type {
 	CommonPickerProps,
@@ -20,6 +21,8 @@ export type {
 	ElementProps,
 	GridSnippetArgs,
 	HeaderSnippetArgs,
+	PeriodCellSnippetArgs,
+	PeriodGridSnippetArgs,
 	PickerClasses,
 	PopupSnippetArgs,
 	Preset,

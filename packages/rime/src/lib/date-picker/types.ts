@@ -1,6 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { CalendarLabels, DayState } from './calendar.svelte.js';
 import type { Weekday } from './month-grid.js';
+import type { PeriodCellState, View } from './period-view.svelte.js';
 import type { DateRange } from './selection.js';
 
 export type Preset<V> = { label: string; value: () => V };
@@ -21,6 +22,8 @@ export type PickerClasses = {
 	day?: string;
 	presets?: string;
 	preset?: string;
+	periodGrid?: string;
+	periodCell?: string;
 	entry?: string;
 	entryField?: string;
 	entryLabel?: string;
@@ -42,6 +45,7 @@ export type TriggerSnippetArgs<V> = {
 export type PopupSnippetArgs = { props: ElementProps; content: Snippet };
 
 export type HeaderSnippetArgs = {
+	view: View;
 	title: string;
 	titleProps: ElementProps;
 	previousProps: ElementProps | null;
@@ -58,6 +62,15 @@ export type GridSnippetArgs = {
 
 export type DaySnippetArgs = DayState & { props: ElementProps };
 
+export type PeriodGridSnippetArgs = {
+	view: 'year' | 'month';
+	rows: PeriodCellState[][];
+	props: ElementProps;
+	renderCell: Snippet<[PeriodCellState]>;
+};
+
+export type PeriodCellSnippetArgs = PeriodCellState & { props: ElementProps };
+
 export type PresetListSnippetArgs<V> = {
 	presets: ResolvedPreset<V>[];
 	select: (preset: Preset<V>) => void;
@@ -73,6 +86,7 @@ export type CommonPickerProps<V> = {
 	presets?: Preset<V>[];
 	locale?: string;
 	weekStartsOn?: number;
+	startView?: 'day' | 'year';
 	labels?: Partial<CalendarLabels>;
 	disabled?: boolean;
 	required?: boolean;
@@ -83,6 +97,8 @@ export type CommonPickerProps<V> = {
 	header?: Snippet<[HeaderSnippetArgs]>;
 	grid?: Snippet<[GridSnippetArgs]>;
 	day?: Snippet<[DaySnippetArgs]>;
+	periodGrid?: Snippet<[PeriodGridSnippetArgs]>;
+	periodCell?: Snippet<[PeriodCellSnippetArgs]>;
 	presetList?: Snippet<[PresetListSnippetArgs<V>]>;
 };
 

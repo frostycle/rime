@@ -18,6 +18,10 @@ export type CalendarLabels = {
 	nextMonth: string;
 	dialog: string;
 	inRange: string;
+	chooseYear: string;
+	chooseMonth: string;
+	previousYear: string;
+	nextYear: string;
 };
 
 export type CalendarOptions<V> = Constraints & {
