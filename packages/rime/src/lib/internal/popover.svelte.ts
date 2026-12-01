@@ -15,6 +15,8 @@ export type PopoverOptions = {
 	animated?: () => boolean;
 	role?: 'dialog' | 'menu' | 'listbox';
 	placement?: () => Placement;
+	/** Lets the popup consume Escape, e.g. to step back a view; return true to keep it open. */
+	onEscape?: () => boolean;
 };
 
 const PHASE_ATTRIBUTES = ['data-closed', 'data-enter', 'data-leave'];
@@ -37,6 +39,7 @@ export class Popover {
 	#animated: () => boolean;
 	#role: 'dialog' | 'menu' | 'listbox';
 	#placement: () => Placement;
+	#onEscape: () => boolean;
 	#triggerKey = createAttachmentKey();
 	#contentKey = createAttachmentKey();
 	#partKey = createAttachmentKey();
@@ -55,6 +58,7 @@ export class Popover {
 		this.#animated = options.animated ?? (() => false);
 		this.#role = options.role ?? 'dialog';
 		this.#placement = options.placement ?? (() => 'bottom-start');
+		this.#onEscape = options.onEscape ?? (() => false);
 	}
 
 	get triggerProps(): Record<string | symbol, unknown> {
@@ -218,6 +222,7 @@ export class Popover {
 		if (event.key !== 'Escape' || isComposing(event) || openPopovers.at(-1) !== this) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
+		if (this.#onEscape()) return;
 		this.close('escape');
 	};
 
