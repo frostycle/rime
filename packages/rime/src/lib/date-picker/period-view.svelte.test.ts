@@ -222,3 +222,10 @@ test('titles: the year range, then the year', () => {
 	view.openMonths(1986);
 	expect(view.title).toBe('1986');
 });
+
+test('with only one bound, the other is 120 years from it', () => {
+	vi.setSystemTime(new Date(2026, 11, 1));
+	expect(setup({ max: '1899-12-31' }).yearBounds).toEqual({ first: 1779, last: 1899 });
+	expect(setup({ min: '2200-01-01' }).yearBounds).toEqual({ first: 2200, last: 2320 });
+	expect(setup({ min: '1950-01-01' }).yearBounds).toEqual({ first: 1950, last: 2146 });
+});

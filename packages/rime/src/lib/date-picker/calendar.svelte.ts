@@ -268,9 +268,11 @@ export class Calendar<V> {
 	}
 
 	showMonth(month: string): void {
-		const sameDay = addMonths(this.focusedDate, monthsBetween(startOfMonth(this.focusedDate), month));
 		this.#firstMonth = month;
-		this.focusedDate = this.#isDisabled(sameDay) ? (this.#firstEnabledInView() ?? month) : sameDay;
+		if (!this.#isInView(this.focusedDate)) {
+			const sameDay = addMonths(this.focusedDate, monthsBetween(startOfMonth(this.focusedDate), month));
+			this.focusedDate = this.#isDisabled(sameDay) ? (this.#firstEnabledInView() ?? month) : sameDay;
+		}
 		void this.#focusDay(this.focusedDate);
 	}
 
