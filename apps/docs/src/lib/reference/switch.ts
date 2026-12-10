@@ -35,7 +35,7 @@ export const switchReference: ComponentReference<SwitchProps> = {
 		},
 		description: {
 			type: 'string | Snippet',
-			notes: 'Renders a paragraph after the label, read as the switch’s description.'
+			notes: 'Renders a block after the label, read as the switch’s description. It may hold block content such as a list.'
 		},
 		'aria-label': { type: 'string', notes: 'Names an icon-only switch that has no visible label.' },
 		classes: {
