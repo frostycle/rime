@@ -7,6 +7,7 @@ import ControlledSwitchFixture from './fixtures/ControlledSwitchFixture.svelte';
 import FormAttributeFixture from './fixtures/FormAttributeFixture.svelte';
 import FormSwitchFixture from './fixtures/FormSwitchFixture.svelte';
 import LabelSnippetFixture from './fixtures/LabelSnippetFixture.svelte';
+import RevertOnFailFixture from './fixtures/RevertOnFailFixture.svelte';
 import SubmitButtonFixture from './fixtures/SubmitButtonFixture.svelte';
 import Switch from './Switch.svelte';
 
@@ -82,6 +83,14 @@ test('setting checked from the parent updates aria-checked without onchange or f
 	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
 	expect(onchange).not.toHaveBeenCalled();
 	expect(events).toEqual([]);
+});
+
+test('with bind:checked, setting the value back after a failed save reverts the switch', async () => {
+	const save = vi.fn(() => Promise.reject(new Error('offline')));
+	await render(RevertOnFailFixture, { save });
+	await sw().click();
+	expect(save).toHaveBeenCalledWith(true);
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'false');
 });
 
 test('a label snippet toggles once', async () => {
@@ -224,8 +233,10 @@ test('data-changing is set by a toggle and cleared two frames later, never on fi
 	await tick();
 	expect(changing()).toEqual([true, true]);
 	await nextFrame();
+	await tick();
+	expect(changing()).toEqual([true, true]);
 	await nextFrame();
-	await nextFrame();
+	await tick();
 	expect(changing()).toEqual([false, false]);
 });
 
