@@ -27,6 +27,22 @@
 	{/snippet}
 </Switch>`;
 
+	const revert = `<script>
+	import { Switch } from '@frostycle/rime/switch';
+
+	let wifi = $state(true);
+
+	async function save(checked) {
+		try {
+			await saveSetting('wifi', checked);
+		} catch {
+			wifi = !checked;
+		}
+	}
+<\/script>
+
+<Switch label="Wi-Fi" bind:checked={wifi} onchange={save} />`;
+
 	const forms = `<form method="POST">
 	<Switch label="Email me a weekly summary" name="digest" value="weekly" />
 	<button>Save</button>
@@ -58,6 +74,16 @@
 	<div class="mt-4"><CodeBlock code={usage} label="Switch usage" /></div>
 </DocSection>
 
+<DocSection id="revert" title="Reverting a failed save">
+	<p class={prose}>
+		When each change saves as it happens, flip the switch back if the save fails. Bind
+		<code class={inlineCode}>checked</code> and set it back in the catch. With a one-way
+		<code class={inlineCode}>checked=&#123;wifi&#125;</code> this doesn't work: <code class={inlineCode}>wifi</code> never
+		changed, so setting it to the same value updates nothing and the switch stays flipped.
+	</p>
+	<div class="mt-4"><CodeBlock code={revert} label="Revert on a failed save" /></div>
+</DocSection>
+
 <DocSection id="icon-only" title="Icon-only switches">
 	<p class={prose}>
 		Without a visible label, name the switch with <code class={inlineCode}>aria-label</code>. The
@@ -84,6 +110,11 @@
 </DocSection>
 
 <ReferenceSections reference={switchReference} name="Switch">
+	{#snippet attributesNote()}
+		<code class={inlineCode}>data-changing</code> is there for two frames after the user toggles the switch, and never on
+		first render or when <code class={inlineCode}>checked</code> is set from outside, so it tells a user's toggle apart
+		from other changes when you animate one.
+	{/snippet}
 	{#snippet snippetsNote()}
 		<p class={prose}>
 			<code class={inlineCode}>thumb</code> renders inside the button, so it takes no

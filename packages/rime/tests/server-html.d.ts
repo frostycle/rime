@@ -4,4 +4,6 @@ declare module 'virtual:server-html' {
 	export const locales: string[];
 	export const switchServerHtml: string;
 	export const switchProps: import('../../switch/types.js').SwitchProps;
+	export const switchWithoutIdServerHtml: string;
+	export const switchWithoutIdProps: import('../../switch/types.js').SwitchProps;
 }
