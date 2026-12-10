@@ -25,6 +25,18 @@ test('the live native select is labelled and binds its value', async ({ page }) 
 	await expect(demo.getByRole('status')).toHaveText("value = 'th'");
 });
 
+test('a native select pick made before the page hydrates is kept', async ({ page }) => {
+	await page.route('**/_app/immutable/**/*.js', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+		await route.continue();
+	});
+	await page.goto('/native-select', { waitUntil: 'commit' });
+	const demo = page.locator('section[aria-labelledby="demo"]');
+	await demo.getByRole('combobox', { name: 'Country' }).selectOption('th');
+	await expect(demo.getByRole('status')).toHaveText("value = 'th'");
+	await expect(demo.getByRole('combobox', { name: 'Country' })).toHaveValue('th');
+});
+
 test('the live combobox filters as you type and binds its value', async ({ page }) => {
 	await page.goto('/combobox');
 	const demo = page.locator('section[aria-labelledby="demo"]');

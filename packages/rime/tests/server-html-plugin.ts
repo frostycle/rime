@@ -34,13 +34,18 @@ export function serverHtmlPlugin(): Plugin {
 			const { default: Switch } = await server.ssrLoadModule('/src/lib/switch/Switch.svelte');
 			const switchServerHtml = render(Switch, { props: SWITCH_PROPS }).body;
 			const switchWithoutIdServerHtml = render(Switch, { props: SWITCH_PROPS_WITHOUT_ID }).body;
+			const { default: FormNativeSelectFixture } = await server.ssrLoadModule(
+				'/src/lib/select/fixtures/FormNativeSelectFixture.svelte'
+			);
+			const nativeSelectServerHtml = render(FormNativeSelectFixture).body;
 			return `export const serverHtml = ${JSON.stringify(serverHtml)};
 export const value = ${JSON.stringify(HYDRATION_VALUE)};
 export const locales = ${JSON.stringify(HYDRATION_LOCALES)};
 export const switchServerHtml = ${JSON.stringify(switchServerHtml)};
 export const switchProps = ${JSON.stringify(SWITCH_PROPS)};
 export const switchWithoutIdServerHtml = ${JSON.stringify(switchWithoutIdServerHtml)};
-export const switchWithoutIdProps = ${JSON.stringify(SWITCH_PROPS_WITHOUT_ID)};`;
+export const switchWithoutIdProps = ${JSON.stringify(SWITCH_PROPS_WITHOUT_ID)};
+export const nativeSelectServerHtml = ${JSON.stringify(nativeSelectServerHtml)};`;
 		}
 	};
 }

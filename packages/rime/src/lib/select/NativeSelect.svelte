@@ -40,6 +40,30 @@
 
 	const valueAtMount = untrack(() => value);
 
+	// Svelte sets a select's value as it hydrates, which drops an option the user picked before then; it
+	// keeps such a value only for inputs. The server-rendered select is in the DOM while this script runs,
+	// and the server marks the rendered value as `selected`, so a selected option that isn't the default
+	// one is the user's pick.
+	function readPickBeforeHydration(elementId: string): string | null {
+		if (typeof document === 'undefined') return null;
+		const element = document.getElementById(elementId);
+		if (!(element instanceof HTMLSelectElement)) return null;
+		const picked = element.selectedOptions[0];
+		const rendered = [...element.options].some((option) => option.defaultSelected);
+		return picked && rendered && !picked.defaultSelected ? picked.value : null;
+	}
+
+	const pickBeforeHydration = untrack(() => readPickBeforeHydration(id));
+
+	// The browser already fired the select's change event before hydration, so only onchange is told.
+	$effect(() => {
+		if (pickBeforeHydration === null) return;
+		untrack(() => {
+			value = pickBeforeHydration;
+			onchange?.(pickBeforeHydration);
+		});
+	});
+
 	// The browser resets a select after the reset event, to the option marked as selected in its
 	// markup (defaultSelected), so setting the element from a reset handler would be overwritten.
 	// Marking a fresh option also selects it, so the current selection is put back afterwards.
