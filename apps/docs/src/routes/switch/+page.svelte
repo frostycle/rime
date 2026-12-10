@@ -43,6 +43,14 @@
 
 <Switch label="Wi-Fi" bind:checked={wifi} onchange={save} />`;
 
+	const userToggleCss = `.thumb {
+	transition: translate 0s;
+}
+
+[data-changing] .thumb {
+	transition-duration: 150ms;
+}`;
+
 	const forms = `<form method="POST">
 	<Switch label="Email me a weekly summary" name="digest" value="weekly" />
 	<button>Save</button>
@@ -107,13 +115,27 @@
 		<code class={inlineCode}>data-checked</code>.
 	</p>
 	<div class="mt-4"><CodeBlock code={switchClasses} label="Switch classes" /></div>
+	<p class={prose}>
+		The thumb slides only when the user toggles it. When <code class={inlineCode}>checked</code> is set from outside,
+		or on first render, it moves without animating. <code class={inlineCode}>data-changing</code> is on the root and the
+		switch for just two frames after a toggle. That's long enough to start a transition but not to keep one alive, so
+		list the property on the thumb with a <code class={inlineCode}>0s</code> duration, and give it a duration only
+		under <code class={inlineCode}>[data-changing]</code>. Once started, a transition keeps its duration.
+	</p>
+	<div class="mt-4"><CodeBlock code={userToggleCss} label="Animate only user toggles" /></div>
+	<p class={prose}>
+		Declaring the transition only under <code class={inlineCode}>[data-changing]</code> works only while the thumb's
+		own rule leaves <code class={inlineCode}>transition-property</code> at its default. If that rule lists other
+		properties, such as colours, the thumb jumps when the attribute goes. Keyframe animations keyed on
+		<code class={inlineCode}>data-changing</code> are cancelled after two frames.
+	</p>
 </DocSection>
 
 <ReferenceSections reference={switchReference} name="Switch">
 	{#snippet attributesNote()}
 		<code class={inlineCode}>data-changing</code> is there for two frames after the user toggles the switch, and never on
-		first render or when <code class={inlineCode}>checked</code> is set from outside, so it tells a user's toggle apart
-		from other changes when you animate one.
+		first render or when <code class={inlineCode}>checked</code> is set from outside. Styling shows how to animate only
+		the user's toggles with it.
 	{/snippet}
 	{#snippet snippetsNote()}
 		<p class={prose}>
