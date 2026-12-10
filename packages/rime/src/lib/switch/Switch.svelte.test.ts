@@ -6,7 +6,9 @@ import { render } from 'vitest-browser-svelte';
 import ControlledSwitchFixture from './fixtures/ControlledSwitchFixture.svelte';
 import FormAttributeFixture from './fixtures/FormAttributeFixture.svelte';
 import FormSwitchFixture from './fixtures/FormSwitchFixture.svelte';
+import LabelLinkFixture from './fixtures/LabelLinkFixture.svelte';
 import LabelSnippetFixture from './fixtures/LabelSnippetFixture.svelte';
+import LateFormFixture from './fixtures/LateFormFixture.svelte';
 import RevertOnFailFixture from './fixtures/RevertOnFailFixture.svelte';
 import SubmitButtonFixture from './fixtures/SubmitButtonFixture.svelte';
 import Switch from './Switch.svelte';
@@ -93,6 +95,13 @@ test('with bind:checked, setting the value back after a failed save reverts the 
 	await expect.element(sw()).toHaveAttribute('aria-checked', 'false');
 });
 
+test('clicking a link inside the label neither toggles nor focuses the switch', async () => {
+	await render(LabelLinkFixture);
+	await page.getByRole('link', { name: 'terms' }).click();
+	await expect.element(page.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+	expect(document.activeElement).not.toBe(button());
+});
+
 test('a label snippet toggles once', async () => {
 	const onchange = vi.fn();
 	await render(LabelSnippetFixture, { onchange });
@@ -175,7 +184,7 @@ test('disabled blocks click, Space and label, and renders no hidden input', asyn
 test('disabled sets data-disabled on root, button, label and description', async () => {
 	await render(FormSwitchFixture, { disabled: true });
 	const root = button().parentElement!;
-	const parts = [root, button(), document.querySelector('label')!, document.querySelector('p')!];
+	const parts = [root, button(), document.querySelector('label')!, document.getElementById('wifi-description')!];
 	expect(parts.map((element) => element.hasAttribute('data-disabled'))).toEqual([true, true, true, true]);
 });
 
@@ -183,6 +192,24 @@ test('a form reset reaches a switch joined through the form attribute', async ()
 	await render(FormAttributeFixture, { checked: true });
 	await sw().click();
 	form().reset();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+});
+
+test('a form reset reaches a switch whose form renders after it', async () => {
+	const { rerender } = await render(LateFormFixture);
+	await rerender({ showForm: true });
+	await sw().click();
+	document.querySelector<HTMLFormElement>('#settings')!.reset();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+});
+
+test('a form reset follows the form attribute when it changes', async () => {
+	const { rerender } = await render(LateFormFixture, { showForm: true });
+	await rerender({ formId: 'other' });
+	await sw().click();
+	document.querySelector<HTMLFormElement>('#settings')!.reset();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'false');
+	document.querySelector<HTMLFormElement>('#other')!.reset();
 	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
 });
 
@@ -195,7 +222,7 @@ test('data-checked follows the state on root, button, thumb, label and descripti
 		button(),
 		button().querySelector('span')!,
 		document.querySelector('label')!,
-		document.querySelector('p')!
+		document.getElementById('wifi-description')!
 	];
 	expect(parts().map((element) => element.hasAttribute('data-checked'))).toEqual([false, false, false, false, false]);
 	await sw().click();

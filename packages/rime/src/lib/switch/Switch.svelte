@@ -76,6 +76,13 @@
 		event.preventDefault();
 		submitOwningForm();
 	}
+
+	// A click on interactive content inside the label doesn't activate the label, so the switch shouldn't take focus.
+	function focusFromLabel(event: MouseEvent & { currentTarget: HTMLLabelElement }): void {
+		const interactive = (event.target as Element).closest('a, button, input, select, textarea');
+		if (interactive && event.currentTarget.contains(interactive)) return;
+		buttonElement?.focus({ focusVisible: false });
+	}
 </script>
 
 {#snippet text(content: string | Snippet)}
@@ -126,20 +133,21 @@
 			class={classes.label}
 			data-checked={checked ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
-			onclick={() => buttonElement?.focus({ focusVisible: false })}
+			onclick={focusFromLabel}
 		>
 			{@render text(label)}
 		</label>
 	{/if}
 	{#if description}
-		<p
+		<!-- A div, not a p: a snippet may hold block content, which a p can't contain and the parser would split. -->
+		<div
 			id={descriptionId}
 			class={classes.description}
 			data-checked={checked ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
 		>
 			{@render text(description)}
-		</p>
+		</div>
 	{/if}
 	{#if name && !disabled}
 		<input bind:this={hiddenInput} type="hidden" {name} {value} {form} disabled={!checked} />
