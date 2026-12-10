@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -43,6 +44,18 @@ test('form reset restores the value at mount', async () => {
 	document.querySelector('form')!.reset();
 	await expect.element(page.getByRole('button', { name: 'Oct 15, 2026' })).toBeVisible();
 	expect(data()).toEqual({ due: '2026-10-15' });
+});
+
+test('a reset cancelled by a form handler keeps the picked date', async () => {
+	await render(FormFixture, { kind: 'single', value: '2026-10-15' });
+	document.querySelector('form')!.addEventListener('reset', (event) => event.preventDefault());
+	await page.getByRole('button', { name: 'Oct 15, 2026' }).click();
+	await page.getByRole('button', { name: /October 20, 2026/ }).click();
+	await expect.element(page.getByRole('button', { name: 'Oct 20, 2026' })).toBeVisible();
+	document.querySelector('form')!.reset();
+	await tick();
+	await expect.element(page.getByRole('button', { name: 'Oct 20, 2026' })).toBeVisible();
+	expect(data()).toEqual({ due: '2026-10-20' });
 });
 
 test('a picker outside any form mounts without error', async () => {

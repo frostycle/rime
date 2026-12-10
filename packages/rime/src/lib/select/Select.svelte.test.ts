@@ -212,6 +212,16 @@ test('name writes a hidden input, and form reset restores the mounted value', as
 	expect(hiddenInput().value).toBe('id');
 });
 
+test('a reset cancelled by a form handler keeps the picked value', async () => {
+	await render(FormSelectFixture, { value: 'id' });
+	document.querySelector('form')!.addEventListener('reset', (event) => event.preventDefault());
+	await field().click();
+	await option('Japan').click();
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await expect.element(field()).toHaveTextContent('Japan');
+	expect(hiddenInput().value).toBe('jp');
+});
+
 function recordFormEvents(): string[] {
 	const seen: string[] = [];
 	const form = document.querySelector('form')!;

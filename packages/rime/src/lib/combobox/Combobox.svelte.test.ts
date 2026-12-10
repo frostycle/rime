@@ -562,6 +562,16 @@ test('form reset restores the mounted value and clears query', async () => {
 	await expect.poll(() => query().element().textContent).toBe('');
 });
 
+test('a reset cancelled by a form handler keeps the picked value', async () => {
+	await renderFormField({ value: 'Europe/Paris' });
+	document.querySelector('form')!.addEventListener('reset', (event) => event.preventDefault());
+	await field().fill('jak');
+	await option('Asia/Jakarta').click();
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await expect.element(status()).toHaveTextContent('Asia/Jakarta');
+	await expect.element(field()).toHaveValue('Asia/Jakarta');
+});
+
 test('the label of a value whose option arrives later shows once it appears', async () => {
 	const { rerender } = await renderField({ value: 'Asia/Jakarta', all: [] });
 	await expect.element(field()).toHaveValue('');
