@@ -157,6 +157,32 @@ test('a form reset restores the checked state from mount', async () => {
 	expect(formData()).toEqual({ wifi: 'on' });
 });
 
+const addResetButton = () => {
+	const resetButton = form().appendChild(document.createElement('button'));
+	resetButton.type = 'reset';
+	resetButton.textContent = 'Reset';
+};
+
+test('a reset cancelled by a form handler leaves the switch as it is', async () => {
+	await render(FormSwitchFixture, { name: 'wifi', checked: true });
+	addResetButton();
+	form().addEventListener('reset', (event) => event.preventDefault());
+	await sw().click();
+	await page.getByRole('button', { name: 'Reset' }).click();
+	form().reset();
+	await tick();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'false');
+});
+
+test('a reset still restores the switch when a form handler stops propagation', async () => {
+	await render(FormSwitchFixture, { name: 'wifi', checked: true });
+	addResetButton();
+	form().addEventListener('reset', (event) => event.stopPropagation());
+	await sw().click();
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await expect.element(sw()).toHaveAttribute('aria-checked', 'true');
+});
+
 test('a switch outside its form joins it through the form attribute', async () => {
 	await render(FormAttributeFixture, { checked: true });
 	expect(formData()).toEqual({ wifi: 'on' });

@@ -214,6 +214,16 @@ test('form reset restores the mount value in the element and the bound value', a
 	expect(formData()).toEqual({ country: 'zz' });
 });
 
+test('a reset cancelled by a form handler keeps the picked value', async () => {
+	await render(FormNativeSelectFixture, { value: 'id' });
+	form().addEventListener('reset', (event) => event.preventDefault());
+	await userEvent.selectOptions(field(), 'jp');
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await expect.element(page.getByRole('status')).toHaveTextContent('jp');
+	expect(select().value).toBe('jp');
+	expect(formData()).toEqual({ country: 'jp' });
+});
+
 test('form reset fires nothing from the hidden input and does not call onchange', async () => {
 	const log: string[] = [];
 	const onchange = vi.fn();
