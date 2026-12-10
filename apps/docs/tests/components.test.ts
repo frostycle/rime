@@ -90,3 +90,17 @@ test('the live switch toggles from its label and reports the save', async ({ pag
 	await expect(demo.getByRole('switch', { name: 'Bluetooth' })).toHaveAttribute('aria-checked', 'true');
 	await expect(demo.getByRole('status')).toHaveText('Saved: Bluetooth on');
 });
+
+test('the demo thumb animates only a user toggle', async ({ page }) => {
+	await page.goto('/switch');
+	const bluetooth = page.locator('section[aria-labelledby="demo"]').getByRole('switch', { name: 'Bluetooth' });
+	const thumb = bluetooth.locator('span');
+	await expect(thumb).toHaveCSS('transition-duration', '0s');
+	const durationDuringToggle = await bluetooth.evaluate(async (button: HTMLButtonElement) => {
+		button.click();
+		await new Promise<void>((resolve) => queueMicrotask(resolve));
+		return getComputedStyle(button.querySelector('span')!).transitionDuration;
+	});
+	expect(durationDuringToggle).toBe('0.15s');
+	await expect(thumb).toHaveCSS('transition-duration', '0s');
+});
