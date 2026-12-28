@@ -181,7 +181,7 @@
 
 	$effect(() => {
 		const index = listbox.highlighted;
-		if (!popover.mounted || index === -1) return;
+		if (!popover.measured || index === -1) return;
 		document.getElementById(optionId(id, index))?.scrollIntoView({ block: 'nearest' });
 	});
 
