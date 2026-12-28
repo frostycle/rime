@@ -58,6 +58,7 @@ export type ComboboxProps<T extends ComboboxOption = ComboboxOption> = {
 	name?: string;
 	placeholder?: string;
 	placement?: Placement;
+	offset?: number;
 	disabled?: boolean;
 	transition?: boolean;
 	classes?: ComboboxClasses;

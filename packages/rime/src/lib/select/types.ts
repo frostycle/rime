@@ -52,6 +52,7 @@ export type SelectProps<T extends SelectOption = SelectOption> = {
 	name?: string;
 	placeholder?: string;
 	placement?: Placement;
+	offset?: number;
 	disabled?: boolean;
 	required?: boolean;
 	transition?: boolean;

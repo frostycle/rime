@@ -90,6 +90,7 @@ export type CommonPickerProps<V> = {
 	labels?: Partial<CalendarLabels>;
 	disabled?: boolean;
 	required?: boolean;
+	offset?: number;
 	transition?: boolean;
 	classes?: PickerClasses;
 	trigger?: Snippet<[TriggerSnippetArgs<V>]>;

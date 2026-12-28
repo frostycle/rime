@@ -119,7 +119,7 @@ test('inline position styles are the only styles applied', async () => {
 	await trigger.click();
 	await expect.element(content).toBeVisible();
 	const { style } = content.element() as HTMLElement;
-	const positional = ['position', 'left', 'right', 'top', 'bottom', 'margin', 'inset'];
+	const positional = ['position', 'left', 'right', 'top', 'bottom', 'margin', 'inset', '--rime-'];
 	expect([...style].every((name) => positional.some((allowed) => name.startsWith(allowed)))).toBe(true);
 });
 
@@ -161,6 +161,63 @@ test('placement positions the popup', async () => {
 			return top > 0 && Math.round(bottom) === Math.round(triggerTop);
 		})
 		.toBe(true);
+});
+
+function placeTrigger(css: string) {
+	(trigger.element() as HTMLElement).style.cssText = `position: fixed; margin: 0; ${css}`;
+}
+
+const rectOf = (locator: typeof trigger) => locator.element().getBoundingClientRect();
+const measured = (name: string) =>
+	parseFloat((content.element() as HTMLElement).style.getPropertyValue(`--rime-${name}`));
+
+test('without an offset the popup touches the trigger', async () => {
+	await renderFixture();
+	await trigger.click();
+	await expect.poll(() => rectOf(content).top - rectOf(trigger).bottom).toBeCloseTo(0, 0);
+});
+
+test.each([
+	['below the trigger', 'top: 100px', () => rectOf(content).top - rectOf(trigger).bottom],
+	['above it once flipped', 'bottom: 0', () => rectOf(trigger).top - rectOf(content).bottom]
+])('offset leaves its gap %s', async (_, css, gap) => {
+	await renderFixture({ offset: () => 6 });
+	placeTrigger(css);
+	await trigger.click();
+	await expect.poll(gap).toBeCloseTo(6, 0);
+});
+
+test('--rime-trigger-width follows the trigger while the popup is open', async () => {
+	await renderFixture();
+	placeTrigger('top: 100px; box-sizing: border-box; width: 240px');
+	await trigger.click();
+	await expect.poll(() => measured('trigger-width')).toBe(240);
+	(trigger.element() as HTMLElement).style.width = '310px';
+	await expect.poll(() => measured('trigger-width')).toBe(310);
+});
+
+test('--rime-available-height is the room left beyond the offset, on the side the popup is on', async () => {
+	await renderFixture({ offset: () => 6 });
+	placeTrigger('top: 100px; height: 30px; box-sizing: border-box');
+	await trigger.click();
+	await expect.poll(() => measured('available-height')).toBeCloseTo(768 - 130 - 6, 0);
+	await page.viewport(1024, 400);
+	await expect.poll(() => measured('available-height')).toBeCloseTo(400 - 130 - 6, 0);
+});
+
+test('a popup capped at the available height opens on the roomier side, inside the viewport', async () => {
+	const style = document.createElement('style');
+	style.textContent = `
+		[data-testid='content'] { box-sizing: border-box; max-height: var(--rime-available-height); overflow-y: auto }
+		[data-testid='inside'] { height: 2000px }
+	`;
+	document.head.append(style);
+	await renderFixture({ offset: () => 6 });
+	placeTrigger('top: 500px; height: 30px; box-sizing: border-box');
+	await trigger.click();
+	await expect.poll(() => rectOf(content).top).toBeCloseTo(0, 0);
+	await expect.poll(() => rectOf(content).bottom).toBeCloseTo(494, 0);
+	style.remove();
 });
 
 test('anchorProps carries state but no button behaviour', async () => {

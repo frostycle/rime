@@ -524,3 +524,28 @@ test('a custom trigger on a non-labelable element opens without errors', async (
 	await page.getByTestId('div-trigger').click();
 	await expect.element(page.getByRole('listbox')).toBeVisible();
 });
+
+test('a list capped at the available height scrolls every option into view', async () => {
+	const { innerWidth, innerHeight } = window;
+	await page.viewport(640, 240);
+	const style = document.createElement('style');
+	style.textContent =
+		'.sized { box-sizing: border-box; width: var(--rime-trigger-width); max-height: var(--rime-available-height); overflow-y: auto }';
+	document.head.append(style);
+	const many = Array.from({ length: 40 }, (_, index) => ({ value: `${index}`, label: `Option ${index}` }));
+	await render(LabelledSelectFixture, { items: many, offset: 4, classes: { popup: 'sized' } });
+	const combobox = page.getByRole('combobox', { name: 'Country' });
+	await combobox.click();
+	const list = page.getByRole('listbox');
+	await expect.element(list).toBeVisible();
+	await expect
+		.poll(() => list.element().getBoundingClientRect().width)
+		.toBeCloseTo(combobox.element().getBoundingClientRect().width, 0);
+	await userEvent.keyboard('{End}');
+	const last = page.getByRole('option', { name: 'Option 39' });
+	await expect.element(last).toHaveAttribute('data-highlighted');
+	await expect.poll(() => last.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(240);
+	await expect.poll(() => last.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+	style.remove();
+	await page.viewport(innerWidth, innerHeight);
+});

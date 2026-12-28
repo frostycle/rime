@@ -60,6 +60,7 @@
 		labels,
 		disabled = false,
 		required = false,
+		offset = 0,
 		transition = false,
 		classes = {},
 		trigger,
@@ -90,6 +91,7 @@
 
 	const popover = new Popover(id, () => calendar.reset(), {
 		animated: () => transition,
+		offset: () => offset,
 		onEscape: () => periodView.back()
 	});
 

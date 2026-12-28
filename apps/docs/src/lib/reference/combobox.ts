@@ -42,6 +42,11 @@ export const combobox: ComponentReference<ComboboxProps> = {
 			type: 'boolean',
 			notes: 'Disables the input, closes the list if it is open, and renders no hidden input.'
 		},
+		offset: {
+			type: 'number',
+			default: '0',
+			notes: 'Gap in pixels between the input and the popup, kept when the popup flips to the other side.'
+		},
 		transition: {
 			type: 'boolean',
 			default: 'false',
@@ -100,7 +105,7 @@ export const combobox: ComponentReference<ComboboxProps> = {
 		{ element: 'Button', attributes: 'data-open, data-disabled, data-hover, data-active' },
 		{
 			element: 'Popup',
-			attributes: 'data-open, plus data-closed, data-enter and data-leave with transition'
+			attributes: 'data-open, plus data-closed, data-enter and data-leave with transition, and the CSS variables --rime-trigger-width and --rime-available-height'
 		},
 		{ element: 'Option', attributes: 'data-highlighted, data-selected, data-disabled' }
 	]

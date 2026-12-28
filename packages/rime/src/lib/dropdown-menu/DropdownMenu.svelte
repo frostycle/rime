@@ -13,6 +13,7 @@
 		items,
 		label = 'Menu',
 		placement = 'bottom-start',
+		offset = 0,
 		disabled = false,
 		transition = false,
 		classes = {},
@@ -39,7 +40,8 @@
 	const popover = new Popover(id, () => menu.resetTypeahead(), {
 		role: 'menu',
 		animated: () => transition,
-		placement: () => placement
+		placement: () => placement,
+		offset: () => offset
 	});
 
 	function focusEdge(edge: 'first' | 'last'): void {

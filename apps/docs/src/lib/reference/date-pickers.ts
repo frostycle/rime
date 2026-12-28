@@ -65,6 +65,12 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 				"Blocks form submit while no date or range is chosen, with the browser's own message. Adds aria-invalid and data-invalid to the trigger once a validity check fails: a blocked submit, or a checkValidity() or reportValidity() call. A range counts as chosen only once both ends are. The trigger is a button, which cannot carry aria-required, so say in its label that the field is required.",
 			appliesTo: 'both'
 		},
+		offset: {
+			type: 'number',
+			default: '0',
+			notes: 'Gap in pixels between the trigger and the popup, kept when the popup flips to the other side.',
+			appliesTo: 'both'
+		},
 		transition: {
 			type: 'boolean',
 			default: 'false',
@@ -146,7 +152,7 @@ export const datePickers: ComponentReference<DatePickerProps & DateRangePickerPr
 		{ element: 'Trigger', attributes: triggerAttributes },
 		{
 			element: 'Popup',
-			attributes: "data-open and data-view ('day', 'year' or 'month'), plus data-closed, data-enter and data-leave with transition"
+			attributes: "data-open and data-view ('day', 'year' or 'month'), plus data-closed, data-enter and data-leave with transition, and the CSS variables --rime-trigger-width and --rime-available-height"
 		},
 		{
 			element: 'Year and month cells',
