@@ -22,6 +22,17 @@
 <label for="country">Country</label>
 <NativeSelect id="country" {items} bind:value={country} name="country" placeholder="Choose a country" />`;
 
+	const serverError = `<label for="country">Country</label>
+<NativeSelect
+	id="country"
+	{items}
+	bind:value={country}
+	name="country"
+	aria-invalid={Boolean(error)}
+	aria-describedby={error ? 'country-error' : undefined}
+/>
+{#if error}<p id="country-error">{error}</p>{/if}`;
+
 	const touch = `<script>
 	import { MediaQuery } from 'svelte/reactivity';
 	import { NativeSelect, Select } from '@frostycle/rime/select';
@@ -96,6 +107,12 @@
 		chosen and shows its message on the select. <code class={inlineCode}>data-invalid</code> appears once a validity
 		check fails and stays while the field is empty, until a reset.
 	</p>
+	<p class={prose}>
+		For an error the browser cannot find itself, such as one from the server, pass
+		<code class={inlineCode}>aria-invalid</code>, and <code class={inlineCode}>aria-describedby</code> with the id of
+		the message. <code class={inlineCode}>data-invalid</code> follows, so one style covers both kinds of error.
+	</p>
+	<div class="mt-4"><CodeBlock code={serverError} label="Native select with a server error" /></div>
 </DocSection>
 
 <DocSection id="behaviour" title="Behaviour to plan for">

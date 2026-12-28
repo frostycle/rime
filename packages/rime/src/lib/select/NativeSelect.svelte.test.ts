@@ -186,6 +186,39 @@ test('turning required off clears the invalid state', async () => {
 	await expect.element(field()).not.toHaveAttribute('data-invalid');
 });
 
+test('aria-describedby reaches the select', async () => {
+	await render(FormNativeSelectFixture, { 'aria-describedby': 'country-error' });
+	await expect.element(field()).toHaveAttribute('aria-describedby', 'country-error');
+});
+
+test('aria-label names a select that has no label', async () => {
+	await render(NativeSelect, { items, 'aria-label': 'Sort by' });
+	await expect.element(page.getByRole('combobox', { name: 'Sort by' })).toBeVisible();
+	expect((await axe.run(select())).violations).toEqual([]);
+});
+
+test('aria-labelledby reaches the select', async () => {
+	await render(FormNativeSelectFixture, { 'aria-labelledby': 'heading' });
+	expect(select().getAttribute('aria-labelledby')).toBe('heading');
+});
+
+test.each([true, 'true'] as const)('aria-invalid={%j} marks the select without a failed check', async (invalid) => {
+	const { rerender } = await render(FormNativeSelectFixture, { value: 'jp', 'aria-invalid': invalid });
+	await expect.element(field()).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(field()).toHaveAttribute('data-invalid');
+	await rerender({ 'aria-invalid': undefined });
+	await expect.element(field()).not.toHaveAttribute('aria-invalid');
+	await expect.element(field()).not.toHaveAttribute('data-invalid');
+});
+
+test.each([undefined, false, 'false'] as const)('aria-invalid={%j} leaves a failed required check showing', async (invalid) => {
+	await render(FormNativeSelectFixture, { required: true, 'aria-invalid': invalid });
+	await expect.element(field()).not.toHaveAttribute('data-invalid');
+	form().checkValidity();
+	await expect.element(field()).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(field()).toHaveAttribute('data-invalid');
+});
+
 test('the select has no aria-required', async () => {
 	await render(FormNativeSelectFixture, { required: true });
 	await expect.element(field()).not.toHaveAttribute('aria-required');
