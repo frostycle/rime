@@ -54,6 +54,11 @@ export class Popover {
 
 	open = $state(false);
 	mounted = $state(false);
+	/**
+	 * The popup carries its size variables. Scrolling inside it before then is lost, since a popup
+	 * capped at the available height only becomes scrollable once it has that height.
+	 */
+	measured = $state(false);
 
 	constructor(id: string, onClose: (reason: CloseReason) => void, options: PopoverOptions = {}) {
 		this.#id = id;
@@ -167,6 +172,7 @@ export class Popover {
 			document.removeEventListener('pointerdown', this.#onDocumentPointerDown, true);
 			removeFromOpen(this);
 			this.#contentElement = null;
+			this.measured = false;
 		};
 	};
 
@@ -216,6 +222,7 @@ export class Popover {
 		});
 		element.style.left = `${x}px`;
 		element.style.top = `${y}px`;
+		if (this.#contentElement === element) this.measured = true;
 	}
 
 	// Pressing the trigger moves focus out of the popup, which closes it before the click arrives,
