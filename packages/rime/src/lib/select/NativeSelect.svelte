@@ -16,6 +16,10 @@
 		placeholder,
 		disabled = false,
 		required = false,
+		'aria-describedby': ariaDescribedby,
+		'aria-invalid': ariaInvalid,
+		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledby,
 		classes = {}
 	}: NativeSelectProps<T> = $props();
 
@@ -37,6 +41,11 @@
 		disabled: () => disabled,
 		empty: () => value === null || value === ''
 	});
+
+	// `false` counts as unset: `aria-invalid={hasServerError}` must not hide a failed required check.
+	const markedInvalid = $derived(
+		ariaInvalid && ariaInvalid !== 'false' ? { 'aria-invalid': ariaInvalid, 'data-invalid': '' } : {}
+	);
 
 	const valueAtMount = untrack(() => value);
 
@@ -108,7 +117,11 @@
 	value={value ?? ''}
 	class={classes.select}
 	data-disabled={disabled ? '' : undefined}
+	aria-describedby={ariaDescribedby}
+	aria-label={ariaLabel}
+	aria-labelledby={ariaLabelledby}
 	{...validation.triggerProps}
+	{...markedInvalid}
 	oninvalid={validation.recordFailure}
 	onchange={(event) => pick(event.currentTarget.value)}
 	{...interactionProps}

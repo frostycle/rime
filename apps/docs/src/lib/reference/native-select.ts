@@ -39,6 +39,20 @@ export const nativeSelect: ComponentReference<NativeSelectProps> = {
 			notes:
 				"Native required: the browser blocks submit while the value is null or '', with its own message on the select. Adds aria-invalid and data-invalid once a validity check fails."
 		},
+		'aria-describedby': {
+			type: 'string',
+			notes: 'The id of a hint or error message, read out with the select.'
+		},
+		'aria-invalid': {
+			type: "boolean | 'true' | 'false' | 'grammar' | 'spelling'",
+			notes:
+				'Marks the select invalid, for an error the browser cannot know about, such as one from the server. Also sets data-invalid. false behaves as if absent, so a failed required check still shows.'
+		},
+		'aria-label': {
+			type: 'string',
+			notes: 'Names a select that has no visible label. Prefer a <label for> where there is room for one.'
+		},
+		'aria-labelledby': { type: 'string', notes: 'The id of an element that names the select.' },
 		classes: { type: '{ select }', notes: 'Classes for the select element.' }
 	},
 	keyboard: [],

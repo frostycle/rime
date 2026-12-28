@@ -1,5 +1,6 @@
 import type { Placement } from '@floating-ui/dom';
 import type { Snippet } from 'svelte';
+import type { AriaAttributes } from 'svelte/elements';
 import type {
 	ListElementProps,
 	ListEntry,
@@ -75,5 +76,9 @@ export type NativeSelectProps<T extends SelectOption = SelectOption> = {
 	placeholder?: string;
 	disabled?: boolean;
 	required?: boolean;
+	'aria-describedby'?: string;
+	'aria-invalid'?: AriaAttributes['aria-invalid'];
+	'aria-label'?: string;
+	'aria-labelledby'?: string;
 	classes?: NativeSelectClasses;
 };
