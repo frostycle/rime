@@ -159,6 +159,19 @@ Props, snippets, keyboard support, state attributes and Tailwind recipes are on 
 - [Styling](https://rime.frostycle.com/styling)
 - [Switch](https://rime.frostycle.com/switch)
 
+## Versioning
+
+Rime follows [semantic versioning](https://semver.org). Until 1.0.0:
+
+- A **minor** release (0.4.0 to 0.5.0) adds features, and may include breaking changes.
+- A **patch** release (0.5.0 to 0.5.1) only fixes bugs or updates docs.
+
+A change to the rendered elements or `data-*` attributes counts as breaking, because your CSS may depend on them. The [release notes](https://github.com/frostycle/rime/releases) list every breaking change.
+
+`pnpm add` saves a caret range such as `^0.5.0`, which takes patch releases but not the next minor.
+
+1.0.0 will come once the API has settled in production use. After that, breaking changes need a major release.
+
 ## License
 
 MIT
