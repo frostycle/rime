@@ -5,4 +5,4 @@
 	let props: DropdownMenuProps<T> = $props();
 </script>
 
-<DropdownMenu transition classes={menuClasses} {...props} />
+<DropdownMenu transition offset={4} classes={menuClasses} {...props} />

@@ -6,7 +6,7 @@
 </script>
 
 <div class="relative inline-block">
-	<Combobox transition classes={comboboxClasses} bind:value bind:query {...props}>
+	<Combobox transition offset={4} classes={comboboxClasses} bind:value bind:query {...props}>
 		{#snippet button({ props: buttonProps })}
 			<button
 				{...buttonProps}

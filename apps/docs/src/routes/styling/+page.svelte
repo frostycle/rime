@@ -10,6 +10,13 @@
 
 	const recipeUsage = '<DateRangeField bind:value={period} months={2} {presets} />';
 	const animateUsage = `<DatePicker transition classes={{ popup: 'transition duration-150 data-closed:opacity-0' }} />`;
+	const sizeUsage = `<Select
+	{items}
+	offset={6}
+	classes={{
+		popup: 'w-(--rime-trigger-width) max-h-[min(18rem,var(--rime-available-height))] overflow-y-auto'
+	}}
+/>`;
 </script>
 
 <svelte:head>
@@ -43,6 +50,23 @@
 	<p class={prose}>
 		Dark mode belongs in the wrapper: the library sets no colours, so it has no theme prop. The recipe above pairs
 		each colour with a <code class={inlineCode}>dark:</code> variant.
+	</p>
+</DocSection>
+
+<DocSection id="size" title="Sizing the popup">
+	<p class={prose}>
+		Every popup carries two measurements as CSS variables:
+		<code class={inlineCode}>--rime-trigger-width</code>, and
+		<code class={inlineCode}>--rime-available-height</code>, the room between the trigger and the edge of the
+		viewport on the side where the popup opens. The library applies neither. Use them to match a list to its field and
+		to make a long one scroll instead of running off the screen.
+	</p>
+	<div class="mt-4"><CodeBlock code={sizeUsage} label="Popup size example" /></div>
+	<p class={prose}>
+		<code class={inlineCode}>offset</code> leaves a gap from the trigger, on whichever side the popup opens. A margin
+		cannot do that: the library sets it to 0, and it would not move when the popup flips. To keep a long popup off
+		the edge of the screen, subtract from the height, for example
+		<code class={inlineCode}>max-h-[calc(var(--rime-available-height)-8px)]</code>.
 	</p>
 </DocSection>
 

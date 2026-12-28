@@ -18,6 +18,11 @@ export const dropdownMenu: ComponentReference<DropdownMenuProps> = {
 			type: 'boolean',
 			notes: 'Disables the trigger, and closes the menu if it is open.'
 		},
+		offset: {
+			type: 'number',
+			default: '0',
+			notes: 'Gap in pixels between the trigger and the popup, kept when the popup flips to the other side.'
+		},
 		transition: {
 			type: 'boolean',
 			default: 'false',
@@ -53,7 +58,7 @@ export const dropdownMenu: ComponentReference<DropdownMenuProps> = {
 		{ element: 'Trigger', attributes: 'data-open, data-disabled, data-hover, data-focus, data-active' },
 		{
 			element: 'Popup',
-			attributes: 'data-open, plus data-closed, data-enter and data-leave with transition'
+			attributes: 'data-open, plus data-closed, data-enter and data-leave with transition, and the CSS variables --rime-trigger-width and --rime-available-height'
 		},
 		{ element: 'Item', attributes: 'data-disabled, data-hover, data-focus, data-active' }
 	]

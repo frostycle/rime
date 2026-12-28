@@ -21,6 +21,7 @@
 		name,
 		placeholder,
 		placement = 'bottom-start',
+		offset = 0,
 		disabled = false,
 		required = false,
 		transition = false,
@@ -43,7 +44,8 @@
 	const popover = new Popover(id, () => listbox.resetTypeahead(), {
 		role: 'listbox',
 		animated: () => transition,
-		placement: () => placement
+		placement: () => placement,
+		offset: () => offset
 	});
 
 	let highlightOnShow: (() => void) | null = null;

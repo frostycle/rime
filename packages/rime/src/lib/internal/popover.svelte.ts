@@ -1,4 +1,4 @@
-import { autoUpdate, computePosition, flip, shift, type Placement } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/dom';
 import { createAttachmentKey } from 'svelte/attachments';
 import { interactionProps, isComposing } from './interaction.js';
 
@@ -15,6 +15,8 @@ export type PopoverOptions = {
 	animated?: () => boolean;
 	role?: 'dialog' | 'menu' | 'listbox';
 	placement?: () => Placement;
+	/** Gap in px between trigger and popup, on whichever side the popup ends up. */
+	offset?: () => number;
 	/** Lets the popup consume Escape, e.g. to step back a view; return true to keep it open. */
 	onEscape?: () => boolean;
 };
@@ -39,6 +41,7 @@ export class Popover {
 	#animated: () => boolean;
 	#role: 'dialog' | 'menu' | 'listbox';
 	#placement: () => Placement;
+	#offset: () => number;
 	#onEscape: () => boolean;
 	#triggerKey = createAttachmentKey();
 	#contentKey = createAttachmentKey();
@@ -58,6 +61,7 @@ export class Popover {
 		this.#animated = options.animated ?? (() => false);
 		this.#role = options.role ?? 'dialog';
 		this.#placement = options.placement ?? (() => 'bottom-start');
+		this.#offset = options.offset ?? (() => 0);
 		this.#onEscape = options.onEscape ?? (() => false);
 	}
 
@@ -197,7 +201,18 @@ export class Popover {
 		const { x, y } = await computePosition(this.#triggerElement, element, {
 			strategy: 'fixed',
 			placement: this.#placement(),
-			middleware: [flip(), shift()]
+			middleware: [
+				offset(this.#offset()),
+				flip(),
+				shift(),
+				size({
+					// Only measurements: a popup that sizes itself with them is measured again before it is placed.
+					apply({ rects, availableHeight }) {
+						element.style.setProperty('--rime-trigger-width', `${rects.reference.width}px`);
+						element.style.setProperty('--rime-available-height', `${Math.max(0, availableHeight)}px`);
+					}
+				})
+			]
 		});
 		element.style.left = `${x}px`;
 		element.style.top = `${y}px`;

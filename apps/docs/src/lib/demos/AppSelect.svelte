@@ -5,4 +5,4 @@
 	let { value = $bindable(null), ...props }: SelectProps<T> = $props();
 </script>
 
-<Select transition classes={selectClasses} bind:value {...props} />
+<Select transition offset={4} classes={selectClasses} bind:value {...props} />

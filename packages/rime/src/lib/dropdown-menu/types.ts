@@ -46,6 +46,7 @@ export type DropdownMenuProps<T extends MenuItem = MenuItem> = {
 	items: MenuEntry<T>[];
 	label?: string;
 	placement?: Placement;
+	offset?: number;
 	disabled?: boolean;
 	transition?: boolean;
 	classes?: MenuClasses;
