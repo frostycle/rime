@@ -530,10 +530,10 @@ test('a list capped at the available height scrolls every option into view', asy
 	await page.viewport(640, 240);
 	const style = document.createElement('style');
 	style.textContent =
-		'.sized { box-sizing: border-box; width: var(--rime-trigger-width); max-height: var(--rime-available-height); overflow-y: auto }';
+		'.field { width: 200px } .sized { box-sizing: border-box; width: var(--rime-trigger-width); max-height: var(--rime-available-height); overflow-y: auto }';
 	document.head.append(style);
 	const many = Array.from({ length: 40 }, (_, index) => ({ value: `${index}`, label: `Option ${index}` }));
-	await render(LabelledSelectFixture, { items: many, offset: 4, classes: { popup: 'sized' } });
+	await render(LabelledSelectFixture, { items: many, offset: 4, classes: { trigger: 'field', popup: 'sized' } });
 	const combobox = page.getByRole('combobox', { name: 'Country' });
 	await combobox.click();
 	const list = page.getByRole('listbox');
